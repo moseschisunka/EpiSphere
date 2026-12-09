@@ -13,6 +13,7 @@ these files: there is no option to publish a district's own reports, on purpose.
 """
 from __future__ import annotations
 
+import json
 import posixpath
 import re
 import zipfile
@@ -152,12 +153,27 @@ class Site:
         done["try/index.html"] = landing.try_page(SOURCE, where).encode("utf-8")
         done["try/episphere.zip"] = self.package()
 
-        missing = self.app.page("Page not found", '<h1>Page not found</h1><p>There is nothing at this address. <a href="/">Go to the demonstration</a>.</p>')
+        missing = self.app.page("Page not found", '<h1>Page not found</h1><p>There is nothing at this address. <a href="/">Go to the demonstration</a>.</p>'
+                                '<p>Links to the demonstration made before December 2026 lack <code>demo/</code> in the address; '
+                                'this page sends them on to the same screen.</p>')
         missing = self.rewrite(missing, "404.html", [], base if base is not None else "/")
-        done["404.html"] = missing.encode("utf-8")
+        done["404.html"] = moved(missing, base if base is not None else "/", sorted({f.split("/")[1] for f in done if f.startswith("demo/") and f.count("/") > 1})).encode("utf-8")
         done[".nojekyll"] = b""
         for file, body in done.items():
             target = out / file
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(body)
         return len(done)
+
+
+def moved(page: str, base: str, sections: List[str]) -> str:
+    """The demonstration moved from the site's root to demo/ (commit 04442fb). A static host cannot redirect,
+    so the not-found page sends an old address such as week/2026W49/unit-11-disease-1/ on to demo/week/... ."""
+    names = "|".join(re.escape(n) for n in sections) or "(?!)"
+    script = ("<script>(function () {"
+              f"var base = {json.dumps(base)}, path = location.pathname;"
+              "if (path.indexOf(base) !== 0) return;"
+              "var rest = path.slice(base.length);"
+              f"if (/^({names})(\\/|$)/.test(rest)) location.replace(base + 'demo/' + rest + location.search + location.hash);"
+              "})();</script>")
+    return page.replace("</head>", script + "</head>", 1)

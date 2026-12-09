@@ -58,11 +58,14 @@ def series_chart(points: List[dict], focus: Optional[int], label: str) -> str:
         out.append(f'<text class="tick" x="{left - 8}" y="{yy + 4:.1f}" text-anchor="end">{text}</text>')
         out.append(f'<text class="tick" x="{width - right + 8}" y="{yy + 4:.1f}">{text}</text>')  # repeated on the right, where a phone starts
 
-    # The usual range: from zero up to the line above which a count is rare.
-    steps, open_run = [], False
+    # The usual range: from zero up to the line above which a count is rare. A report that followed silent
+    # weeks is judged against all of those weeks together, so its range is taller; it is drawn apart, hatched.
+    steps, open_run, held = [], False, []
     for i, p in enumerate(points):
         x0, x1 = left + i * band, left + (i + 1) * band
-        if p["line"] is None:
+        if p["line"] is not None and p.get("held", 1) > 1:
+            held.append(f'<rect class="usual held" x="{x0:.1f}" y="{y(p["line"]):.1f}" width="{x1 - x0:.1f}" height="{base - y(p["line"]):.1f}"/>')
+        if p["line"] is None or p.get("held", 1) > 1:
             if open_run:
                 steps.append(f"V{base:.1f}Z")
                 open_run = False
@@ -74,6 +77,10 @@ def series_chart(points: List[dict], focus: Optional[int], label: str) -> str:
         steps.append(f"V{base:.1f}Z")
     if steps:
         out.append(f'<path class="usual" d="{"".join(steps)}"/>')
+    if held:
+        out.append('<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+                   '<rect class="hatch-bg" width="5" height="5"/><line class="hatch-line" x1="0" y1="0" x2="0" y2="5"/></pattern></defs>')
+        out += held
 
     last_label_x = -999.0
     for i, p in enumerate(points):
@@ -94,6 +101,8 @@ def series_chart(points: List[dict], focus: Optional[int], label: str) -> str:
             e = p["expected"]
             tip.append("Usual: less than 1" if e < 0.95 else ("Usual: about %.0f" % e if e >= 10 else "Usual: about %.1f" % e))
             tip.append(f'Rare above {p["line"]:,}')
+            if p.get("held", 1) > 1:
+                tip.append(f'After {p["held"] - 1} missed {"week" if p["held"] == 2 else "weeks"}: judged against {p["held"]} weeks together')
         if p["status"] == "signal":
             tip.append("Signal")
         classes = "pt" + (" focus" if p["week"] == focus else "")

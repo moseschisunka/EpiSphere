@@ -180,12 +180,15 @@ th.num, td.num { text-align: right; }
 .chart .tickmark { stroke: var(--axis); stroke-width: 1; }
 .chart .tick { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 .usual { fill: var(--band); }
+.usual.held { fill: url(#hatch); }
+.hatch-bg { fill: var(--band); }
+.hatch-line { stroke: var(--axis); stroke-width: 1.4; }
 .bar { fill: var(--series); }
 .bar.signal { fill: var(--signal); }
 .mark { fill: var(--signal); stroke: var(--surface); stroke-width: 2; }
 .gap { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.4; }
 .hit { fill: transparent; }
-.pt.focus .hit { fill: var(--hover); }
+.pt.focus .hit { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
 .pt:hover .hit { fill: var(--hover); }
 .spark { width: 208px; max-width: 62%; height: 44px; flex: 0 1 auto; }
 .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; font-size: .88rem; color: var(--ink-2); }
@@ -194,6 +197,8 @@ th.num, td.num { text-align: right; }
 .sw.bar { background: var(--series); border-radius: 3px 3px 0 0; width: 10px; }
 .sw.usual { background: var(--band); border: 1px solid var(--axis); }
 .sw.mark { background: var(--signal); border-radius: 50%; width: 11px; height: 11px; }
+.sw.held { background: repeating-linear-gradient(45deg, var(--axis) 0 1.4px, transparent 1.4px 4px); border: 1px solid var(--axis); }
+.sw.focus { border: 1px dashed var(--ink-2); width: 10px; }
 .sw.gap { border: 1.6px solid var(--ink-2); border-radius: 50%; width: 10px; height: 10px; }
 .tableview { margin-top: 12px; }
 .tableview .table-wrap { margin-top: 10px; max-height: 420px; overflow-y: auto; }
@@ -407,3 +412,5 @@ main:focus { outline: none; }
 .stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .trials-head { margin-top: 30px; }
 @media (max-width: 720px) { .stats.three { grid-template-columns: 1fr; } .on-trial { flex-direction: column; } }
+.muted { color: var(--ink-2); }
+.verdict .how { margin-top: 10px; font-size: .92rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }

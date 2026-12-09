@@ -14,7 +14,8 @@ change does what it was designed to do under stated conditions. They cannot show
 that it works on real reports, whose patterns may differ in ways the simulator
 does not include. A method stays "on trial" until a body outside the Africa
 Public Health Task Force has tested it on real surveillance data and published or
-confirmed the result.
+confirmed the result. The protocol for testing on real data with partners is
+[PARTNER_TRIAL.md](PARTNER_TRIAL.md).
 
 Some trials confirm effects first seen in exploratory runs (`research/bakeoff.py`,
 `research/new_units.py`). To keep those runs from colouring the confirmatory

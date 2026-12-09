@@ -116,3 +116,13 @@ def test_the_command_writes_the_site(tmp_path, capsys):
     assert main(["demo-site", "--out", str(tmp_path / "s"), "--weeks", "1"]) == 0
     assert (tmp_path / "s" / "index.html").is_file() and (tmp_path / "s" / "demo" / "index.html").is_file()
     assert "made-up data only" in capsys.readouterr().out
+
+
+def test_old_demonstration_addresses_are_sent_on_to_demo(site):
+    # The demonstration lived at the site's root until it moved to demo/; old links such as
+    # /EpiSphere/week/2026W49/unit-11-disease-1/ must reach the same screen, not a dead end.
+    out, _ = site
+    html = (out / "404.html").read_text(encoding="utf-8")
+    pattern = re.search(r"/\^\(([^)]*)\)", html).group(1).split("|")
+    assert {"week", "units", "how", "checks", "settings", "add"} <= set(pattern) and "demo" not in pattern and "try" not in pattern
+    assert "location.replace(base + 'demo/' + rest" in html and 'var base = "/EpiSphere/"' in html

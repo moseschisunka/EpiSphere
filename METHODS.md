@@ -6,9 +6,10 @@ comes from, what we changed and why, what the method assumes, how each assumptio
 can be tested on real data, and what the evidence for it is so far.
 
 **Status: on trial.** Every comparison cited here uses simulated reports. The
-method is being tested with partners on real surveillance data. It will lose the
-"on trial" label only when a body outside the Africa Public Health Task Force has
-confirmed the results on real data.
+method is ready to be tested with partners on real surveillance data, under the
+protocol in [research/PARTNER_TRIAL.md](research/PARTNER_TRIAL.md). It will lose
+the "on trial" label only when a body outside the Africa Public Health Task Force
+has confirmed the results on real data (protocol, section 14).
 
 Contents
 
@@ -259,8 +260,13 @@ on real data too, by anyone.
   Holm correction, verdicts fixed in advance. Results:
   `research/results/trials.md`.
 - **Model checks** (section 5) test the assumptions on each district's own data.
-- **Partner trials on real data** are being set up. Their protocol will be
-  published before they start.
+- **Partner trials on real data** follow a protocol frozen before any partner's
+  data are seen: `research/PARTNER_TRIAL.md`. It fixes the reference standard
+  (outbreaks recorded at the time, compiled blind to every method), the primary
+  comparison (sensitivity against the district's current rule at an equal alarm
+  rate), the sample size (85 outbreaks) and what counts as confirmation. Its
+  analysis, `research/partner.py`, can be rehearsed on simulated reports with
+  `python research/partner.py --rehearse --out rehearsal`.
 
 Every number can be reproduced with `python research/trials.py`, which records
 the code version, software versions and a checksum of the results;

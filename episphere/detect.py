@@ -277,9 +277,10 @@ class _Work:
 
 
 def _limits(counts: Counts, t: int, s: Settings, district=None):
-    """(expected, single-week line, basis, weeks used) or None. Kept for the chart, which draws the line week by week."""
+    """(expected, single-week line, basis, weeks used, weeks held) or None. Kept for the chart, which draws the line week by week.
+    Weeks held is 1, or more for a report that followed silent weeks and is judged against all of those weeks together."""
     b = _Work(counts, s, district).base(t)
-    return None if b is None else (b.mean, _upper(b.mean, b.variance, s.alpha), b.basis, b.used)
+    return None if b is None else (b.mean, _upper(b.mean, b.variance, s.alpha), b.basis, b.used, b.held)
 
 
 def _fmt(x: float) -> str:

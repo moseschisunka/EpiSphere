@@ -154,10 +154,11 @@ A method that flags everything finds every outbreak. So each method is scored on
 
 **Against the methods health agencies use.** In trials whose rules were written before they ran (10 repeats, every method held to the same number of false flags), EpiSphere found more outbreaks than improved Farrington, seasonal regression, Farrington (1996) and EARS C2 in all 8 comparisons where missed weeks' cases arrive late, and more than three machine-learning models. With complete, on-time reports it was as good as the best of them, not better, once its catch-up rule was switched off as its model checks advise; with the rule left on and 15% of weeks missing, it was 3.3 points behind seasonal regression. Summary: [METHODS.md, section 7.1](METHODS.md#71-what-the-confirmatory-trials-found).
 
-**Status: on trial.** EpiSphere's method is being tested with partners on real reports. Until a body outside the Africa Public Health Task Force confirms the results, treat them as promising, not proven.
+**Status: on trial.** EpiSphere's method has so far been tested on simulated reports only. Partner trials on real reports follow a protocol frozen before any data are seen: [research/PARTNER_TRIAL.md](research/PARTNER_TRIAL.md). Until a body outside the Africa Public Health Task Force confirms the results, treat them as promising, not proven.
 
 - [METHODS.md](METHODS.md): the method step by step, with equations; the published model each part comes from and what we changed; every assumption and the statistical test for it; methods we tested and did not adopt, machine learning included.
 - [research/TRIALS.md](research/TRIALS.md): the protocol of the confirmatory trials, written before they ran. Results: [research/results/trials.md](research/results/trials.md).
+- [research/PARTNER_TRIAL.md](research/PARTNER_TRIAL.md): the protocol for testing EpiSphere with partners on real reports: the reference standard, the comparison, the sample size and what counts as confirmation. Its analysis is [research/partner.py](research/partner.py); rehearse it on simulated reports with `python research/partner.py --rehearse --out rehearsal`.
 - **Model checks** (a screen in EpiSphere): tests the method's assumptions on your own district's reports.
 
 Run the measurement yourself:

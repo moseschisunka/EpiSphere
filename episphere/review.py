@@ -142,5 +142,6 @@ def history(store: Store, uid: int, did: int, upto: int, span: int = 104, settin
         a = assess(counts, t, settings, bool(disease["any_case"]), district=usual)
         limits = None if disease["any_case"] else _limits(counts, t, settings, usual)
         out.append({"week": start + t, "cases": counts[t], "status": a.status,
-                    "expected": limits[0] if limits else None, "line": limits[1] if limits else None})
+                    "expected": limits[0] if limits else None, "line": limits[1] if limits else None,
+                    "held": limits[4] if limits else 1})
     return out

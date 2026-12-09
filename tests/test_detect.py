@@ -127,3 +127,11 @@ def test_settings_change_the_answer():
     counts = steady() + [29]
     assert assess(counts, settings=Settings(alpha=0.2)).status == "signal"
     assert assess(counts, settings=Settings(alpha=0.0001, sustained_alpha=0.0001)).status == "expected"
+
+
+def test_the_chart_learns_how_many_weeks_a_catch_up_report_is_judged_against():
+    from episphere.detect import _limits
+    counts = [20, 22, 19, 25, 21, 23, 20, 22, 24, 21, None, 40]
+    assert _limits(counts, 9, Settings())[4] == 1
+    assert _limits(counts, 11, Settings())[4] == 2
+    assert _limits(counts, 11, Settings(catch_up=False))[4] == 1

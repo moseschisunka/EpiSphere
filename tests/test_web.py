@@ -218,3 +218,21 @@ def test_how_it_works_shows_the_test_record_and_the_limits(filled):
     _, _, html = call(filled, "GET", "/how")
     assert "The test record" in html and "simulated reports, not real ones" in html
     assert "What it cannot tell you" in html and "not a declared outbreak" in html
+
+
+def test_a_signal_page_says_which_rule_raised_it_and_how_strong_the_evidence_is(filled):
+    _, _, html = call(filled, "GET", "/")
+    href = re.search(r'href="(/series\?[^"]+)"', html).group(1).replace("&amp;", "&")
+    page = call(filled, "GET", href)[2]
+    assert re.search(r"Raised (by the (single-week|two-weeks-running) rule|because any case)", page)
+
+
+def test_a_report_after_missed_weeks_is_marked_on_the_chart(filled):
+    # Find a series whose last two years include a report straight after a missed week.
+    for uid in range(1, 25):
+        for did in range(1, 7):
+            page = call(filled, "GET", f"/series?unit={uid}&disease={did}&week=2026W49")[2]
+            if 'class="usual held"' in page:
+                assert "judged against those weeks together" in page and "weeks)</span>" in page
+                return
+    pytest.fail("no catch-up report found in the demonstration")

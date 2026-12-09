@@ -327,13 +327,28 @@ class App:
             verdict = {"signal": "Signal", "expected": "Within the usual range", "no_report": "No report", "too_little_history": "Too little history"}[a["status"]]
             reason = a["reason"]
         chip = f'<span class="chip {STATE_CLASS[state]}">{STATE_LABEL[state]}</span>' if is_signal else ""
+        how = ""
+        if is_signal:
+            rule = {"single week": "Raised by the single-week rule: this week alone is above the line.",
+                    "two weeks running": "Raised by the two-weeks-running rule: this week and the one before are both above the usual.",
+                    "any case": "Raised because any case of this disease is a signal."}.get(a["rule"] or "", "")
+            how = f'<p class="how">{esc(rule)} {_evidence(a)}</p>' if rule else ""
 
         chart = charts.series_chart(points, week, f"Weekly cases of {disease['name']} at {unit['name']}, up to {weeks.label(week)}")
+        held = any(p.get("held", 1) > 1 for p in points)
         legend = ('<ul class="legend"><li><span class="sw bar"></span>Cases reported</li><li><span class="sw usual"></span>Usual range for the week</li>'
-                  '<li><span class="sw mark"></span>Signal</li><li><span class="sw gap"></span>No report</li></ul>')
+                  + ('<li><span class="sw held"></span>Report after missed weeks, judged against those weeks together</li>' if held else "")
+                  + '<li><span class="sw mark"></span>Signal</li><li><span class="sw gap"></span>No report</li>'
+                  f'<li><span class="sw focus"></span>{weeks.label(week)}</li></ul>')
+        if held:
+            legend += ('<p class="note-line">A unit that misses a week often sends that week\'s cases with its next report. '
+                       'So a report after missed weeks is compared with what is usual for all of those weeks together, '
+                       'which is why its range is taller. <a href="/how#rules">How the rules work</a></p>')
         def table_row(p):
             cases = "no report" if p["cases"] is None else format(p["cases"], ",")
             usual = "" if p["expected"] is None else format(p["expected"], ".0f" if p["expected"] >= 10 else ".1f")
+            if usual and p.get("held", 1) > 1:
+                usual += f' <span class="muted">({p["held"]} weeks)</span>'
             line = "" if p["line"] is None else format(p["line"], ",")
             mark = "Signal" if p["status"] == "signal" else ""
             return (f'<tr><td>{weeks.label(p["week"])}</td><td class="num">{cases}</td><td class="num">{usual}</td>'
@@ -433,7 +448,7 @@ class App:
 <span aria-hidden="true">›</span> <span>{esc(disease["name"])} at {esc(unit["name"])}</span></nav>
 {stepper}{saved}
 <div class="series-head"><div><p class="kicker">{esc(unit["name"])}</p><h1>{esc(disease["name"])}</h1>{weekbar}</div>
-<div class="verdict {status_class}"><p class="label">{verdict} {chip}</p><p class="why">{esc(reason)}</p>{corrected}</div></div>
+<div class="verdict {status_class}"><p class="label">{verdict} {chip}</p><p class="why">{esc(reason)}</p>{how}{corrected}</div></div>
 <section class="block"><div class="block-head"><h2>The last two years, week by week</h2>
 <p>{how_to_read}</p></div>
 <figure class="figure-card"><div class="chart-scroll" tabindex="0" role="group" aria-label="Chart, scrolls sideways on a narrow screen">{chart}</div>
@@ -632,7 +647,7 @@ EpiSphere compares it with what is usual for all of those weeks together. The <a
 <p class="small">{esc(record["note"])}</p>"""
         body = f"""<h1>How it works</h1>
 <p class="lede">EpiSphere does one job. Each week it looks at the counts every unit reported and says which ones need a person to look.</p>
-<section class="block two"><div><h2>How it decides</h2><ol class="checks">
+<section class="block two" id="rules"><div><h2>How it decides</h2><ol class="checks">
 <li><strong>What is usual?</strong> It takes the same weeks of the year in up to five earlier years, three weeks either side, because most diseases have a season.</li>
 <li><strong>Old outbreaks do not raise the bar.</strong> Past weeks that were far above the rest count for less.</li>
 <li><strong>How much do counts bounce?</strong> It measures the spread in the unit's own history, since disease counts vary more than chance alone.</li>

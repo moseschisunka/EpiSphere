@@ -143,7 +143,7 @@ def page(store: Store, week: int, link: Callable[[str], str]) -> str:
 <p class="small">Tested on simulated reports. The common rule is the mean plus two standard deviations of the last eight weeks.
 <a href="{SOURCE}/blob/main/BENCHMARK.md">Read the full test record</a>.</p>
 {trials}
-<div class="on-trial"><span class="trial-mark">On trial</span><p>We are still testing EpiSphere with our partners on real reports. Until a body outside the task force confirms the results, treat them as promising, not proven.
+<div class="on-trial"><span class="trial-mark">On trial</span><p>So far EpiSphere has been tested on simulated reports only. Testing on real reports, with partners, follows <a href="{SOURCE}/blob/main/research/PARTNER_TRIAL.md">a protocol frozen before any data are seen</a>. Until a body outside the task force confirms the results, treat them as promising, not proven.
 Every step of the method, the published model it comes from, its assumptions and the tests for them are in <a href="{SOURCE}/blob/main/METHODS.md">the methods</a>.
 In EpiSphere, <strong>Model checks</strong> tests those assumptions on your own reports.</p></div>
 </div></section>
@@ -176,7 +176,7 @@ In EpiSphere, <strong>Model checks</strong> tests those assumptions on your own 
 
 <section class="band" id="pilot"><div class="wrap split">
 <div><p class="kicker">For health offices, agencies and partners</p><h2>Use it in your district, with our help</h2>
-<p>Ask for help setting EpiSphere up on a few years of your weekly counts, or join a partner trial: we compare its signals with what the district already knows and publish what it found and what it missed. Partner trials are how EpiSphere stops being "on trial".</p></div>
+<p>Ask for help setting EpiSphere up on a few years of your weekly counts, or join a partner trial: we compare its signals with what the district already knows and publish what it found and what it missed. Partner trials are how EpiSphere stops being "on trial". <a href="{SOURCE}/blob/main/research/PARTNER_TRIAL.md">Read the partner trial protocol</a>: what we compare, how outbreaks are known, and how your data stay with you.</p></div>
 <p class="btn-row"><a class="btn" href="{PILOT}">Ask for help or join a trial</a></p>
 </div></section>
 

@@ -130,7 +130,7 @@ def main() -> None:
 
 **Results.** {met} of {len(res)} comparisons came out as the protocol hoped. {f"With half of missed weeks' cases arriving late ({t3_late[0]['condition'].split(', ')[-1]}), EpiSphere found {pct(t3_late[0]['ours_found'])} of outbreaks, against " + " and ".join(f"{pct(r['comparator_found'])} for {r['comparator'].split(' (')[0].lower().replace('farrington', 'Farrington')}" for r in t3_late[:2] if r['condition'] == t3_late[0]['condition']) + "." if t3_late else ""} {"Borrowing the district's season raised detection in facilities with one year of history from " + pct(t4[0]['comparator_found']) + " to " + pct(t4[0]['ours_found']) + "." if t4 else ""} {"No machine-learning comparator was better than EpiSphere." if t5 and all(r['verdict'] != 'Worse' for r in t5) else ""} {evidence(res, every)["note"].replace(" The gains come from reading late reports and new units correctly. Simulated reports only.", "") if by("T7") else ""}
 
-**Conclusions.** On simulated reports, modelling late cases and borrowing the district's season gave measurable gains at an equal false-flag budget. Evaluation on real surveillance data with partners is under way.
+**Conclusions.** On simulated reports, modelling late cases and borrowing the district's season gave measurable gains at an equal false-flag budget. Evaluation on real surveillance data with partners will follow a protocol frozen before any data are seen (research/PARTNER_TRIAL.md).
 
 ## 1. Introduction
 
@@ -195,7 +195,7 @@ Limitations: all results are from simulation, whose outbreak shapes and reportin
 
 ### 4.4 Implications and next steps
 
-Evaluation on real district reports with known outbreaks, with partners, under a protocol published in advance. [AUTHORS: partners, data, timeline.]
+Evaluation on real district reports with known outbreaks, with partners, under the protocol in research/PARTNER_TRIAL.md, frozen before any data are seen: sensitivity against the district's current rule at an equal alarm rate, a reference standard compiled blind to every method, and 85 reference outbreaks for 80% power. [AUTHORS: partners, data, timeline.]
 
 ## 5. Conclusion
 

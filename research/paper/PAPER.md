@@ -12,7 +12,7 @@
 
 **Results.** 25 of 27 comparisons came out as the protocol hoped. With half of missed weeks' cases arriving late (3% of weeks missing), EpiSphere found 87.1% of outbreaks, against 79.4% for improved Farrington and 81.4% for seasonal regression. Borrowing the district's season raised detection in facilities with one year of history from 56.1% to 80.5%. No machine-learning comparator was better than EpiSphere. When no report was late, EpiSphere with its catch-up rule on was behind or could not be separated from the best methods in 2 of 4 comparisons (Inconclusive against Improved Farrington, 15% of weeks missing; Worse against Seasonal regression, 15% of weeks missing). Set as its own model checks advise, with the rule off, it was as good as or better than them in 4 of 4 (trial T7, added before it ran).
 
-**Conclusions.** On simulated reports, modelling late cases and borrowing the district's season gave measurable gains at an equal false-flag budget. Evaluation on real surveillance data with partners is under way.
+**Conclusions.** On simulated reports, modelling late cases and borrowing the district's season gave measurable gains at an equal false-flag budget. Evaluation on real surveillance data with partners will follow a protocol frozen before any data are seen (research/PARTNER_TRIAL.md).
 
 ## 1. Introduction
 
@@ -134,7 +134,7 @@ Limitations: all results are from simulation, whose outbreak shapes and reportin
 
 ### 4.4 Implications and next steps
 
-Evaluation on real district reports with known outbreaks, with partners, under a protocol published in advance. [AUTHORS: partners, data, timeline.]
+Evaluation on real district reports with known outbreaks, with partners, under the protocol in research/PARTNER_TRIAL.md, frozen before any data are seen: sensitivity against the district's current rule at an equal alarm rate, a reference standard compiled blind to every method, and 85 reference outbreaks for 80% power. [AUTHORS: partners, data, timeline.]
 
 ## 5. Conclusion
 
