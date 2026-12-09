@@ -2,23 +2,23 @@
   "methods": [
     {
       "name": "EpiSphere",
-      "found": "82% to 88%",
+      "found": "85% to 92%",
       "delay": "2",
       "false_flags": "0.5 to 0.7",
       "district": "2 to 3",
       "district_range": [
-        1.8,
+        2.0,
         2.8
       ]
     },
     {
       "name": "Common practice: mean plus two standard deviations of the last eight weeks",
-      "found": "82% to 91%",
+      "found": "74% to 92%",
       "delay": "1 to 2",
       "false_flags": "0.5 to 5.0",
       "district": "2 to 19",
       "district_range": [
-        1.9,
+        2.1,
         19.1
       ]
     },

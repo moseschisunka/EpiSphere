@@ -8,19 +8,19 @@ Sizes are the peak of the outbreak measured in the unit's usual week-to-week spr
 
 | Disease pattern | Outbreaks found | Small | Medium | Large | Weeks to first flag | False flags per unit per year |
 |---|---|---|---|---|---|---|
-| a common seasonal disease in a district, about 120 cases a week | 85% | 62% | 92% | 100% | 2.0 | 0.6 |
-| a steady disease, about 20 cases a week | 82% | 48% | 98% | 100% | 2.0 | 0.7 |
-| a few cases most weeks, about 3 | 85% | 65% | 90% | 100% | 2.0 | 0.7 |
-| a case every few weeks | 88% | 82% | 88% | 95% | 2.0 | 0.5 |
+| a common seasonal disease in a district, about 120 cases a week | 86% | 70% | 90% | 98% | 2 | 0.5 |
+| a steady disease, about 20 cases a week | 87% | 65% | 95% | 100% | 2.0 | 0.7 |
+| a few cases most weeks, about 3 | 85% | 65% | 90% | 100% | 2.0 | 0.6 |
+| a case every few weeks | 92% | 80% | 98% | 98% | 2.0 | 0.6 |
 
 ### Common practice: mean plus two standard deviations of the last eight weeks
 
 | Disease pattern | Outbreaks found | Small | Medium | Large | Weeks to first flag | False flags per unit per year |
 |---|---|---|---|---|---|---|
-| a common seasonal disease in a district, about 120 cases a week | 82% | 60% | 88% | 98% | 1.0 | 5.0 |
-| a steady disease, about 20 cases a week | 88% | 68% | 95% | 100% | 1 | 3.0 |
-| a few cases most weeks, about 3 | 91% | 72% | 100% | 100% | 1 | 3.3 |
-| a case every few weeks | 88% | 82% | 88% | 95% | 2.0 | 0.5 |
+| a common seasonal disease in a district, about 120 cases a week | 74% | 50% | 80% | 92% | 2 | 5.0 |
+| a steady disease, about 20 cases a week | 82% | 68% | 80% | 100% | 1 | 3.4 |
+| a few cases most weeks, about 3 | 92% | 78% | 100% | 98% | 1.0 | 3.4 |
+| a case every few weeks | 91% | 80% | 98% | 95% | 2 | 0.5 |
 
 ### The engine EpiSphere used before (removed), 10 units per pattern
 

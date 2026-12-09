@@ -36,6 +36,7 @@ from statistics import NormalDist
 from typing import Dict, List, Optional, Sequence, Tuple
 
 WEEKS_PER_YEAR = 52
+METHOD_VERSION = "2026.12.2"   # change whenever the method changes, so saved answers are worked out again
 Counts = Sequence[Optional[int]]
 _NORMAL = NormalDist()
 

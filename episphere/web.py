@@ -40,13 +40,29 @@ def plural(n: int, one: str, many: Optional[str] = None) -> str:
     return f"{n:,} {one if n == 1 else (many or one + 's')}"
 
 
+def _evidence(x) -> str:
+    """How strong the evidence is, in words, with the chance behind them on hover."""
+    try:
+        strength = x["strength"]
+    except (KeyError, IndexError):
+        return ""
+    if strength is None or x["rule"] == "any case":
+        return ""
+    from .detect import how_rare
+    from statistics import NormalDist
+    word = how_rare(strength)
+    odds = 1 / max(1 - NormalDist().cdf(strength), 1e-12)
+    return (f'<span class="evidence {word.split()[0].lower()}" title="An ordinary week would be this high about once in {odds:,.0f} weeks">'
+            f'{esc(word)} evidence</span>')
+
+
 def signal_card(x: dict, counts: List[Optional[int]], href: str) -> str:
     """One signal as it appears on the weekly screen: where, what, how many, and why it was raised."""
     cls, state, seen = STATE_CLASS[x["state"]], STATE_LABEL[x["state"]], x["observed"]
     noun = "case" if seen == 1 else "cases"
     button = "Open and record" if x["state"] == "new" else "Open"
     return f"""<article class="card {cls}">
-<div class="card-head"><span class="chip {cls}">{state}</span><span class="rule">{esc(x["rule"] or "")}</span></div>
+<div class="card-head"><span class="chip {cls}">{state}</span><span class="rule">{esc(x["rule"] or "")}</span>{_evidence(x)}</div>
 <h3><a href="{href}">{esc(x["disease"])}</a></h3><p class="where">{esc(x["unit"])}</p>
 <div class="card-body">{charts.sparkline(counts)}<p class="figure"><strong>{seen:,}</strong><span>{noun}</span></p></div>
 <p class="reason">{esc(x["reason"])}</p><p><a class="btn sm" href="{href}">{button}<span class="vh">: {esc(x["disease"])} at {esc(x["unit"])}</span></a></p></article>"""
@@ -620,7 +636,10 @@ EpiSphere compares it with what is usual for all of those weeks together. The <a
 <li><strong>What is usual?</strong> It takes the same weeks of the year in up to five earlier years, three weeks either side, because most diseases have a season.</li>
 <li><strong>Old outbreaks do not raise the bar.</strong> Past weeks that were far above the rest count for less.</li>
 <li><strong>How much do counts bounce?</strong> It measures the spread in the unit's own history, since disease counts vary more than chance alone.</li>
-<li><strong>Where is the line?</strong> The count an ordinary week would pass about once in a hundred weeks. Above it is a signal. Two weeks running above a lower line is also a signal.</li></ol></div>
+<li><strong>Where is the line?</strong> The count an ordinary week would pass about once in a hundred weeks. Above it is a signal. Two weeks running above a lower line is also a signal.</li>
+<li><strong>Late cases.</strong> A report that follows silent weeks may hold their cases, so it is compared with what is usual for all of those weeks together. You can switch this off in Settings.</li>
+<li><strong>New units.</strong> A unit with too little history borrows the season from the district's other units.</li>
+<li><strong>How strong is the evidence?</strong> Each signal says how rarely an ordinary week would be that high: moderate, strong (about once in 740 weeks) or very strong (once in 9,000 or more).</li></ol></div>
 <div><h2>Rules it never breaks</h2><ul class="checks plain">
 <li>A missing report is never treated as zero cases.</li><li>Fewer than three cases never raise a signal, except for diseases where every case counts.</li>
 <li>Every answer shows the count, what was usual and the line it was compared with.</li><li>It stores weekly counts only. There is nowhere to put a patient's name.</li></ul></div></section>

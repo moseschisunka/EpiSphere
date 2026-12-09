@@ -119,7 +119,8 @@ python -m episphere review --db mydistrict.db
 | **All units** | Every unit and disease for the week in one table. Find a unit by name, or show only the units with a signal or no report. |
 | **Add reports** | Three steps: choose a file, check what it holds, save. |
 | **How it works** | The method in plain words, the test record, and what it cannot tell you. |
-| **Settings** | Which diseases raise a signal on a single case, and how a disease missing from a report is read. |
+| **Model checks** | Tests the method's assumptions on your own reports, and says which settings fit them. |
+| **Settings** | Which diseases raise a signal on a single case, how a disease missing from a report is read, and whether a report after silent weeks may hold their cases. |
 
 Every screen that shows a week has the same bar for moving in time: back, forward, pick a week, or jump to the newest.
 
@@ -131,10 +132,13 @@ Every screen that shows a week has the same bar for moving in time: back, forwar
 2. **Old outbreaks do not raise the bar.** Past weeks far above the rest count for less.
 3. **How much do counts bounce?** It measures the spread in the unit's own history, since disease counts vary more than chance alone.
 4. **Where is the line?** The count an ordinary week would pass about once in a hundred weeks. Above it is a signal. Two weeks running above a lower line is also a signal.
+5. **Late cases.** A report that follows silent weeks may hold their cases, so it is compared with what is usual for all of those weeks together.
+6. **New units.** A unit with too little history borrows the season from the district's other units.
+7. **How strong is the evidence?** Each signal says how rarely an ordinary week would be that high: moderate, strong or very strong evidence.
 
 Rules it never breaks: a missing report is never treated as zero; fewer than three cases never raise a signal, except for diseases where every case counts (cholera, viral haemorrhagic fevers and others you can set); and every answer shows its working.
 
-The method is in [`episphere/detect.py`](episphere/detect.py), about 230 lines with no dependencies.
+The method is in [`episphere/detect.py`](episphere/detect.py) and [`episphere/district.py`](episphere/district.py), about 500 lines with no dependencies. The assumption checks are in [`episphere/checks.py`](episphere/checks.py).
 
 ## Does it work?
 
@@ -142,17 +146,25 @@ A method that flags everything finds every outbreak. So each method is scored on
 
 | Method | Outbreaks found | Weeks to first flag | False flags per unit per year | False flags a week in a district of 200 series |
 |---|---|---|---|---|
-| EpiSphere | 82% to 88% | 2 | 0.5 to 0.7 | 2 to 3 |
-| Common practice (mean plus two standard deviations of the last eight weeks) | 82% to 91% | 1 to 2 | 0.5 to 5.0 | 2 to 19 |
+| EpiSphere | 85% to 92% | 2 | 0.5 to 0.7 | 2 to 3 |
+| Common practice (mean plus two standard deviations of the last eight weeks) | 74% to 92% | 1 to 2 | 0.5 to 5.0 | 2 to 19 |
 | The engine EpiSphere used before (removed) | 100% | 1 | 9.8 to 41.4 | 38 to 159 |
 
-**These figures come from simulated reports, not real ones.** The full tables, and how to read them, are in [BENCHMARK.md](BENCHMARK.md). Run the measurement yourself:
+**These figures come from simulated reports, not real ones.** The full tables, and how to read them, are in [BENCHMARK.md](BENCHMARK.md).
+
+**Status: on trial.** EpiSphere's method is being tested with partners on real reports. Until a body outside the Africa Public Health Task Force confirms the results, treat them as promising, not proven.
+
+- [METHODS.md](METHODS.md): the method step by step, with equations; the published model each part comes from and what we changed; every assumption and the statistical test for it; methods we tested and did not adopt, machine learning included.
+- [research/TRIALS.md](research/TRIALS.md): the protocol of the confirmatory trials, written before they ran. Results: [research/results/trials.md](research/results/trials.md).
+- **Model checks** (a screen in EpiSphere): tests the method's assumptions on your own district's reports.
+
+Run the measurement yourself:
 
 ```bash
 python benchmark.py
 ```
 
-The behaviour is also pinned down by 85 automated tests, run on Python 3.10 to 3.14 on every change:
+The behaviour is also pinned down by 90 automated tests, run on Python 3.10 to 3.14 on every change:
 
 ```bash
 python -m pip install pytest

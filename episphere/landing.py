@@ -17,7 +17,7 @@ from .web import SOURCE, STATE_CLASS, plural, signal_card
 
 OWNER_SITE = "https://moseschisunka.github.io/Africa-Public-Health-Task-Force/"
 TELL_US = OWNER_SITE + "software/#feedback"
-PILOT = OWNER_SITE + "advisory/#request"
+PILOT = OWNER_SITE + "breakthroughs/#access"
 
 SEVEN = "https://resolvetosavelives.org/epidemic-prevention/7-1-7"
 AFRO = "https://afro.who.int/health-topics/emergencies"
@@ -39,6 +39,17 @@ def _grid(assessed: int, signals: int, silent: int) -> str:
             f'<span class="key"><i class="sq none"></i>Units that sent no report: {silent}</span></figcaption></figure>')
 
 
+def _trials(evidence: dict) -> str:
+    """The headline results of the trials, read from evidence.json, which research/paper.py writes from the trial results."""
+    items = "".join(f'<div><strong>{esc(e["figure"])}</strong><span>{esc(e["label"])}</span></div>' for e in evidence.get("headline", []))
+    if not items:
+        return ""
+    return (f'<h3 class="trials-head">Tested against the methods health agencies use</h3>'
+            f'<p>{esc(evidence.get("intro", ""))}</p><div class="stats three">{items}</div>'
+            f'<p class="small">{esc(evidence.get("note", ""))} <a href="{SOURCE}/blob/main/research/results/trials.md">All trial results</a> · '
+            f'<a href="{SOURCE}/blob/main/research/TRIALS.md">The protocol, written before the trials ran</a>.</p>')
+
+
 def page(store: Store, week: int, link: Callable[[str], str]) -> str:
     """`link` turns an address of the running program into its address in the saved demonstration."""
     s = review.summary(store, week)
@@ -55,6 +66,8 @@ def page(store: Store, week: int, link: Callable[[str], str]) -> str:
               if first else "")
 
     record = json.loads((Path(__file__).parent / "record.json").read_text())
+    evidence_path = Path(__file__).parent / "evidence.json"
+    trials = _trials(json.loads(evidence_path.read_text())) if evidence_path.exists() else ""
     ours, common = record["methods"][0], record["methods"][1]
     bars = charts.range_bars([("EpiSphere", *ours["district_range"]), ("Common rule", *common["district_range"])],
                              "False flags a week across a district of 200 series: EpiSphere and a common rule", "a week")
@@ -129,6 +142,10 @@ def page(store: Store, week: int, link: Callable[[str], str]) -> str:
 <figure class="figure-card" tabindex="0"><figcaption>False flags a week for an officer watching 20 units and 10 diseases. Fewer is better: each one is a call that finds nothing.</figcaption>{bars}</figure>
 <p class="small">Tested on simulated reports. The common rule is the mean plus two standard deviations of the last eight weeks.
 <a href="{SOURCE}/blob/main/BENCHMARK.md">Read the full test record</a>.</p>
+{trials}
+<div class="on-trial"><span class="trial-mark">On trial</span><p>We are still testing EpiSphere with our partners on real reports. Until a body outside the task force confirms the results, treat them as promising, not proven.
+Every step of the method, the published model it comes from, its assumptions and the tests for them are in <a href="{SOURCE}/blob/main/METHODS.md">the methods</a>.
+In EpiSphere, <strong>Model checks</strong> tests those assumptions on your own reports.</p></div>
 </div></section>
 
 <section class="wrap" id="unlike"><p class="kicker">Why not what you use now</p><h2>What is different</h2>
@@ -158,9 +175,9 @@ def page(store: Store, week: int, link: Callable[[str], str]) -> str:
 <p class="small">Please tell us in words. Do not send patient details.</p></section>
 
 <section class="band" id="pilot"><div class="wrap split">
-<div><p class="kicker">For health offices and partners</p><h2>Pilot it in one district</h2>
-<p>We set it up with your team on a few years of weekly counts, compare its signals with what the district already knows, and report what it found and what it missed.</p></div>
-<p class="btn-row"><a class="btn" href="{PILOT}">Ask about a pilot</a></p>
+<div><p class="kicker">For health offices, agencies and partners</p><h2>Use it in your district, with our help</h2>
+<p>Ask for help setting EpiSphere up on a few years of your weekly counts, or join a partner trial: we compare its signals with what the district already knows and publish what it found and what it missed. Partner trials are how EpiSphere stops being "on trial".</p></div>
+<p class="btn-row"><a class="btn" href="{PILOT}">Ask for help or join a trial</a></p>
 </div></section>
 
 </main>

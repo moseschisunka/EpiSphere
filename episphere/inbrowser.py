@@ -17,6 +17,7 @@ class Session:
     def __init__(self, path: str):
         self.path = path
         self.app = App(Store(path), inbrowser=True)
+        self._seen = self.app.store.db.total_changes    # opening the file is not a change worth writing back
 
     def request(self, method: str, url: str, body: bytes = b"", kind: str = "") -> Tuple[int, str, str, str, bytes]:
         """Returns the status, where to go next (after a form), the kind of content, a file name (for a download) and the content."""

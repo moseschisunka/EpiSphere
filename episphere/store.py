@@ -62,7 +62,13 @@ class Store:
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        if "strength" not in {r["name"] for r in self.db.execute("PRAGMA table_info(assessments)")}:
+            self.db.execute("ALTER TABLE assessments ADD COLUMN strength REAL")      # files made before evidence strength was kept
         self.db.commit()
+        from .detect import METHOD_VERSION
+        if self.get("method") != METHOD_VERSION:      # a newer method: every week is worked out again
+            self.set("method", METHOD_VERSION)
+            self.bump()
 
     # ------------------------------------------------------------- settings
     def get(self, name: str, default: Optional[str] = None) -> Optional[str]:
@@ -195,16 +201,17 @@ class Store:
 
     # ---------------------------------------------------------- assessments
     def save_assessments(self, week: int, rows: List[tuple]) -> None:
-        """rows: (unit, disease, status, observed, expected, threshold, basis, weeks_used, rule, reason)."""
+        """rows: (unit, disease, status, observed, expected, threshold, basis, weeks_used, rule, reason, strength)."""
         flagged = {(r["unit_id"], r["disease_id"]): r["first_flagged_at"] for r in
                    self.db.execute("SELECT unit_id, disease_id, first_flagged_at FROM assessments WHERE week = ? AND status = 'signal'", (week,))}
         self.db.execute("DELETE FROM assessments WHERE week = ?", (week,))
         stamp = now()
         self.db.executemany(
-            "INSERT INTO assessments VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO assessments (unit_id, disease_id, week, status, observed, expected, threshold, basis, weeks_used, rule, reason, first_flagged_at, strength) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [(u, d, week, status, obs, exp, thr, basis, used, rule, reason,
-              (flagged.get((u, d)) or stamp) if status == "signal" else None)
-             for (u, d, status, obs, exp, thr, basis, used, rule, reason) in rows])
+              (flagged.get((u, d)) or stamp) if status == "signal" else None, strength)
+             for (u, d, status, obs, exp, thr, basis, used, rule, reason, strength) in rows])
         self.db.execute("INSERT INTO weeks_reviewed (week, version) VALUES (?, ?) ON CONFLICT(week) DO UPDATE SET version = excluded.version", (week, self.version))
         self.db.commit()
 

@@ -53,7 +53,7 @@ def run(store: Store, week: int, settings: Optional[Settings] = None) -> int:
     for did, (district, units) in districts(store, week, settings).items():
         for uid, (_, counts) in units.items():
             a = assess(counts, settings=settings, any_case=any_case.get(did, False), district=district.provider(uid))
-            out.append((uid, did, a.status, a.observed, a.expected, a.threshold, a.basis, a.weeks_used, a.rule, a.reason))
+            out.append((uid, did, a.status, a.observed, a.expected, a.threshold, a.basis, a.weeks_used, a.rule, a.reason, a.strength))
     store.save_assessments(week, out)
     return len(out)
 

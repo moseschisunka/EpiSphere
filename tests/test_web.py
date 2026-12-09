@@ -55,7 +55,7 @@ def test_an_empty_file_says_how_to_begin(empty):
 
 
 def test_every_screen_opens_and_names_its_owner(filled):
-    for path in ("/", "/units", "/add", "/settings", "/how", "/?week=2026W40", "/units?week=2025W10"):
+    for path in ("/", "/units", "/add", "/settings", "/how", "/checks", "/?week=2026W40", "/units?week=2025W10"):
         status, headers, html = call(filled, "GET", path)
         assert status == 200, path
         assert "owned by the Africa Public Health Task Force" in html
@@ -69,6 +69,7 @@ def test_this_week_puts_words_beside_the_figures(filled):
     assert "Week 49, 2026" in html and 'class="card ' in html and "Units that sent no report" in html
     assert 'href="#signals"' in html and 'href="#silent"' in html and 'id="signals"' in html and 'id="silent"' in html
     assert "Demo Health Post 08" in html and "<svg" in html
+    assert re.search(r'class="evidence \w+" title="An ordinary week would be this high about once in [\d,]+ weeks">(Moderate|Strong|Very strong) evidence', html)
 
 
 def test_a_signal_can_be_opened_recorded_and_stays_recorded(filled):
