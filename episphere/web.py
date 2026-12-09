@@ -149,7 +149,8 @@ class App:
 <main id="main" class="wrap">{body}</main>
 <footer class="foot"><div class="wrap"><span>EpiSphere {__version__}. Weekly counts only: no patient records are stored.</span>
 <span>A signal is a reason to check, not a declared outbreak.</span>
-<span class="owner">EpiSphere is owned by the {__owner__}. © 2026, all rights reserved.</span></div></footer>
+<span class="owner">EpiSphere is owned by the {__owner__}, © 2026. It is free software under the GNU Affero General Public License, version 3:
+<a href="{SOURCE}">source code</a>.</span></div></footer>
 <div id="tip" class="tip" hidden></div><script src="/static/app.js"></script></body></html>"""
 
     def _range(self) -> Tuple[int, int]:

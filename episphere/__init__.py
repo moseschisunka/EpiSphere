@@ -1,6 +1,7 @@
 """EpiSphere: which of this week's counts need a call?
 
-Copyright (c) 2026 Africa Public Health Task Force. All rights reserved.
+Copyright (C) 2026 Africa Public Health Task Force.
+Free software under the GNU Affero General Public License, version 3. See LICENSE and NOTICE.
 """
 from .detect import Assessment, Settings, assess, scan
 

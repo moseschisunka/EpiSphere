@@ -4,7 +4,7 @@
 
 EpiSphere is the tool a district surveillance officer opens on Monday. It reads the weekly counts every health unit reported, compares each one with what is usual for that unit at that time of year, and lists the few that a person should check. It also lists the units that sent nothing, because a missing report is not zero cases.
 
-EpiSphere is owned by the **Africa Public Health Task Force**. See [Ownership](#ownership).
+EpiSphere is owned by the **Africa Public Health Task Force** and is open source under the GNU AGPL, version 3. See [Ownership and licence](#ownership-and-licence).
 
 ![This week: signals to settle, silent units and reports received](docs/this-week.png)
 
@@ -179,8 +179,14 @@ The earlier code is still in this repository's history.
 | `benchmark.py`, `BENCHMARK.md` | The test record and the script that produces it. |
 | `tests/` | The automated tests. |
 
-## Ownership
+## Ownership and licence
 
-EpiSphere is owned by the Africa Public Health Task Force. Copyright © 2026 Africa Public Health Task Force. All rights reserved.
+EpiSphere is owned by the Africa Public Health Task Force. Copyright © 2026 Africa Public Health Task Force.
 
-This repository is public so that the work can be read, checked and criticised. That does not give a licence to copy, modify, redistribute or deploy it. To ask for permission, including to use EpiSphere in a health office, write to the Task Force through [its website](https://moseschisunka.github.io/Africa-Public-Health-Task-Force/). The full notice is in [LICENSE](LICENSE).
+It is open source under the [GNU Affero General Public License, version 3](LICENSE). In plain words:
+
+- Anyone may use, copy and change EpiSphere, free of charge. A health office needs no permission to run it.
+- Anyone who passes on a changed version, or runs a changed version as a service for other people, must publish their changes under the same licence.
+- The Task Force's copyright notice must be kept.
+
+The names "EpiSphere" and "Africa Public Health Task Force" are not part of the licence: a changed version must not be presented as the Task Force's own. The full notice is in [NOTICE](NOTICE). To reach the Task Force, use [its website](https://moseschisunka.github.io/Africa-Public-Health-Task-Force/).
