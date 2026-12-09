@@ -170,10 +170,16 @@ def farrington(series: Series) -> np.ndarray:
                     seen.append(c[i])
         if len(seen) < 10:
             continue
+        if sum(seen) == 0:            # no case in any reference week: the score's limit as the expected count goes to 0
+            out[t - T0] = float("inf")
+            continue
         X = np.column_stack([np.ones(len(when)), (np.array(when) - t) / 52.0])
         beta, phi, cov = _quasi_poisson(X, np.array(seen, dtype=float))
         x0 = np.array([1.0, 0.0])
         mu0 = float(np.exp(x0 @ beta))
+        if mu0 <= 0.0:                # the fit ran to an expected count that underflows: same limit
+            out[t - T0] = float("inf")
+            continue
         tau = phi * mu0 + mu0 * mu0 * float(x0 @ cov @ x0)
         out[t - T0] = (c[t] ** (2 / 3) - mu0 ** (2 / 3)) / ((2 / 3) * mu0 ** (-1 / 3) * np.sqrt(tau))
     return out

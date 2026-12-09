@@ -345,11 +345,15 @@ def main() -> None:
         for cond in trial["conditions"]:
             per_rep = run_condition(trial, cond, args.reps or trial["reps"], log=lambda m: print(m, flush=True))
             results += summarise(trial, cond, per_rep)
+        if not args.only and not args.reps:          # keep what is finished, in case a later trial stops
+            (HERE / "results").mkdir(exist_ok=True)
+            (HERE / "results" / "trials-partial.json").write_text(json.dumps(results), encoding="utf-8")
     finish(results)
     print(table(results))
     if not args.only and not args.reps:
         prov = provenance(results)
         write(results, prov)
+        (HERE / "results" / "trials-partial.json").unlink(missing_ok=True)
         print("checksum", prov["sha256"])
 
 

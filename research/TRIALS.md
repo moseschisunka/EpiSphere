@@ -158,6 +158,21 @@ is, and the method's description says so. A trial is not re-run with new seeds o
 new settings to change a verdict; a new trial with its own protocol is added
 instead.
 
+## Protocol deviations
+
+Every change made after the protocol was committed is listed here, with its
+reason. None changes a hypothesis, a condition, a seed or a verdict rule.
+
+1. **Farrington (1996) comparator, zero expected count** (commit after
+   b9f4534). The first full run stopped in trial T3: where every reference week
+   of a rare disease had zero cases, the fitted expected count underflowed to 0
+   and the score's 2/3-power transform divided by zero. The comparator now
+   returns the score's limit as the expected count goes to 0 (an alarm for any
+   count of 3 or more), which is how the published algorithm behaves. EpiSphere
+   was not changed. All trials were rerun from the start with the fixed code;
+   no results from the stopped run were kept or looked at beyond trials T1 and
+   T2's progress lines.
+
 ## References
 
 - Czado C, Gneiting T, Held L (2009). Predictive model assessment for count data. *Biometrics* 65:1254–1261.
