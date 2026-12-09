@@ -23,7 +23,7 @@ packages = ["episphere"]
 version = { attr = "episphere.__version__" }
 
 [tool.setuptools.package-data]
-episphere = ["static/*", "record.json"]
+episphere = ["static/*", "record.json", "evidence.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

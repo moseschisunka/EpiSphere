@@ -36,6 +36,37 @@ def sentence(r):
             f"{'' if r['as_hoped'] else ', not the verdict the protocol hoped for'}).")
 
 
+def evidence(res) -> dict:
+    """Headline figures for the websites. Where a comparison ran under several conditions, the one with the
+    smallest advantage for EpiSphere is shown, so that the headline is never the best case."""
+    def pick(rows):
+        return min(rows, key=lambda r: r["difference"]) if rows else None
+
+    head = []
+    t1 = pick([r for r in res if r["trial"] == "T1" and not r["condition"].startswith("0%")])
+    if t1:
+        head.append({"figure": f"{t1['ours_found']:.0%} vs {t1['comparator_found']:.0%}",
+                     "label": f"of outbreaks found when missed weeks' cases arrive late ({t1['condition']}), with and without the catch-up rule. Verdict: {t1['verdict']}."})
+    t3 = pick([r for r in res if r["trial"] == "T3" and "half" in r["condition"] and r["comparator"].startswith("Improved Farrington")])
+    if t3:
+        head.append({"figure": f"{t3['ours_found']:.0%} vs {t3['comparator_found']:.0%}",
+                     "label": f"EpiSphere against improved Farrington, the method used by the UK Health Security Agency, with late reports ({t3['condition']}). Verdict: {t3['verdict']}."})
+    t4 = pick([r for r in res if r["trial"] == "T4"])
+    if t4:
+        head.append({"figure": f"{t4['ours_found']:.0%} vs {t4['comparator_found']:.0%}",
+                     "label": f"of outbreaks found at health units with one year of reports, borrowing the district's season or not. Verdict: {t4['verdict']}."})
+    none = [r for r in res if r["trial"] == "T3" and "no late" in r["condition"]]
+    best = [r for r in none if r["comparator"].startswith(("Improved Farrington", "Seasonal regression"))]
+    verdicts = sorted({r["verdict"] for r in best})
+    reps = max((r["replications"] for r in res if r["trial"] in ("T1", "T3", "T4")), default=0)
+    return {"headline": head,
+            "intro": (f"Each change was tested against the method it improves on, and EpiSphere against the methods health agencies use, in trials whose rules were written "
+                      f"before they ran: {reps} independent repeats, every method held to the same number of false flags, both methods scored on the same outbreaks."),
+            "note": (f"When no report is late, EpiSphere's verdict against improved Farrington and seasonal regression was: {', '.join(verdicts)}. "
+                     "The gains come from reading late reports and new units correctly. Simulated reports only."),
+            "trials": len(res), "as_hoped": sum(r["as_hoped"] for r in res)}
+
+
 def main() -> None:
     data = json.loads((HERE / "results" / "trials.json").read_text())
     res, prov = data["results"], data["provenance"]
@@ -162,6 +193,7 @@ Evaluation on real district reports with known outbreaks, with partners, under a
 
 See METHODS.md, section 10, and research/TRIALS.md.
 """
+    (HERE.parent / "episphere" / "evidence.json").write_text(json.dumps(evidence(res), indent=1), encoding="utf-8")
     out = HERE / "paper"
     out.mkdir(exist_ok=True)
     (out / "PAPER.md").write_text(paper, encoding="utf-8")

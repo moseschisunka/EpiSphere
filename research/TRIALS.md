@@ -176,6 +176,22 @@ of T1 and confirms that it matches the saved results exactly.
   closer to 1% for the rarest pattern. Otherwise it stays off and the result
   is published as it is.
 
+### T7. EpiSphere set as its model checks advise (amendment 2, added 9 December 2026, before T7 was run)
+
+- **Why it was added:** in T3, with no late reports and 15% of weeks missing,
+  EpiSphere came out Worse than seasonal regression and Inconclusive against
+  improved Farrington. In those conditions its catch-up rule is the wrong
+  setting: the model check for late cases (A6 in METHODS.md) would tell a
+  district to switch it off. T7 asks whether EpiSphere, set as its own checks
+  advise, holds its own there. It does not replace T3, whose result stands.
+- **Existing methods:** improved Farrington (Noufaily et al., 2013) and the
+  seasonal regression of T3.
+- **Ours:** EpiSphere with the catch-up rule off.
+- **Conditions:** no late reports, 3% and 15% of weeks missing. 10
+  replications on fresh seeds (from 1,700,000), not used by any other trial.
+- **Hypothesis:** As good (non-inferior, margin 3 points) against both. The
+  four comparisons form their own Holm family.
+
 ## What would change our minds
 
 If a comparison comes out Worse or Inconclusive, the result is published as it
@@ -206,6 +222,12 @@ reason. None changes a hypothesis, a condition, a seed or a verdict rule.
    promised (about 0.5% of ordinary weeks above the 1% line, against about 1.0%
    without it). The adoption rule above was written before this look and was
    not changed.
+
+3. **"As hoped" for non-inferiority hypotheses** (9 December 2026, after
+   T1–T4 had run). The summary column "as hoped" counted a Better verdict as
+   not meeting a hypothesis of As good. A Better verdict also meets a
+   non-inferiority hypothesis (its confidence interval lies above the margin),
+   so the summary now counts it. No verdict changed.
 
 ## References
 

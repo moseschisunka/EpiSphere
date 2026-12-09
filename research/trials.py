@@ -66,9 +66,9 @@ COMPARATORS: Dict[str, Method] = {
 
 
 # ------------------------------------------------------------------- trials
-def standard_pools(missing: float, late: float):
+def standard_pools(missing: float, late: float, seed: int = SEED):
     def make(rep: int, group: int) -> List[List[Series]]:
-        base = SEED + rep * 10_000 + group * 5_000
+        base = seed + rep * 10_000 + group * 5_000
         return [[make_series(sc, seed=base + 1000 * i + u, missing=missing, late=late) for u in range(UNITS)] for i, sc in enumerate(SCENARIOS)]
     return make
 
@@ -125,7 +125,12 @@ TRIALS.append(
      "against": [EPISPHERE], "family": "amendment 1", "nominal": True,
      "conditions": [{"label": f"{'no late reports' if late == 0 else 'half of missed weeks carried'}, 8% of weeks missing", "missing": 0.08, "late": late} for late in (0.0, 0.5)],
      "hypothesis": lambda c, name: "As good or Better"})
-METHODS: Dict[str, Method] = {"EpiSphere with the outlier floor": episphere(outlier_floor=3.0), EPISPHERE: episphere(), "EpiSphere with the district's season": episphere_with_district,
+TRIALS.append(
+    {"id": "T7", "title": "EpiSphere set as its model checks advise (amendment 2)", "reps": 10, "ours": "EpiSphere, catch-up rule off",
+     "against": ["Improved Farrington (Noufaily et al., 2013)", "Seasonal regression (Serfling type)"], "family": "amendment 2", "seed": SEED + 700_000,
+     "conditions": [{"label": f"no late reports, {int(m * 100)}% of weeks missing", "missing": m, "late": 0.0} for m in (0.03, 0.15)],
+     "hypothesis": lambda c, name: "As good"})
+METHODS: Dict[str, Method] = {"EpiSphere, catch-up rule off": episphere(catch_up=False), "EpiSphere with the outlier floor": episphere(outlier_floor=3.0), EPISPHERE: episphere(), "EpiSphere with the district's season": episphere_with_district,
                               "EpiSphere on the unit alone": episphere(), **COMPARATORS}
 
 
@@ -160,7 +165,11 @@ def verdict(diff: float, lo: float, hi: float, p_holm: float, ahead: float) -> s
 
 
 def meets(found: str, hoped: str) -> bool:
-    return found in hoped.split(" or ")
+    """Better also meets a hypothesis of As good: a Better result is non-inferior too."""
+    allowed = set(hoped.split(" or "))
+    if "As good" in allowed:
+        allowed.add("Better")
+    return found in allowed
 
 
 # ------------------------------------------------------------------ running
@@ -199,7 +208,7 @@ def run_condition(trial, cond, reps: int, log=print):
         if cond.get("new_units"):
             tune_d, test_d = new_unit_pools(rep, 0), new_unit_pools(rep, 1)
         else:
-            maker = standard_pools(cond["missing"], cond["late"])
+            maker = standard_pools(cond["missing"], cond["late"], trial.get("seed", SEED))
             tune, test = maker(rep, 0), maker(rep, 1)
         row = {}
         for name in names:
