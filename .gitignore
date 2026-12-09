@@ -1,64 +1,21 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-venv/
-env/
-ENV/
 *.egg-info/
 dist/
 build/
 .pytest_cache/
-.coverage
-htmlcov/
+.venv/
+venv/
 
-# Node
-node_modules/
-.next/
-out/
-build/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# The files reports are kept in. They hold a district's data and never belong in the repository.
+*.db
+*.db-journal
+*.sqlite
 
-# Environment
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# IDE
+# Editors and operating systems
 .vscode/
 .idea/
 *.swp
-*.swo
-*~
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Database
-*.db
-*.db.old
-*.sqlite
-
-# Uploads
-uploads/
-*.csv
-*.xlsx
-*.xls
-
-# ML Models
-models/
-*.pkl
-*.h5
-*.pt
-*.pth
-
-# Docker
-.dockerignore

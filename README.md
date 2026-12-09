@@ -1,246 +1,175 @@
-# EpiSphere AI
+# EpiSphere
 
-**AI-Powered Global Disease Surveillance and Outbreak Intelligence Platform**
+**Which of this week's counts need a call?**
 
-EpiSphere AI is a production-ready global public health surveillance application that continuously monitors disease cases worldwide, detects early outbreak signals using machine learning, and provides actionable intelligence for epidemiologists, countries, and the public.
+EpiSphere is the tool a district surveillance officer opens on Monday. It reads the weekly counts every health unit reported, compares each one with what is usual for that unit at that time of year, and lists the few that a person should check. It also lists the units that sent nothing, because a missing report is not zero cases.
 
-## 🏗️ Architecture
+EpiSphere is owned by the **Africa Public Health Task Force**. See [Ownership](#ownership).
 
-- **Backend**: FastAPI (Python) with RESTful API
-- **Frontend**: Next.js (React, TypeScript, TailwindCSS)
-- **Databases**: PostgreSQL (primary), TimescaleDB (time-series), Redis (caching)
-- **AI/ML**: Python with scikit-learn, statsmodels, Prophet, PyTorch
-- **DevOps**: Docker containerization
+![This week: signals to settle, silent units and reports received](docs/this-week.png)
 
-## 🚀 Quick Start
+*Every unit and number in these pictures is made up. The demonstration data says so on every screen.*
 
-### Prerequisites
+## The one job
 
-- Docker and Docker Compose
-- Node.js 18+ (for local frontend development)
-- Python 3.10+ (for local backend development)
+Surveillance exists to shorten the time between the first cases and the response. Everything in EpiSphere serves that, and anything that did not was removed.
 
-### Using Docker (Recommended)
+Each week it answers three questions:
 
-```bash
-# Start all services
-docker-compose up -d
+1. **Which counts are above what is usual?** These are signals. Each one comes with the count, what would be usual, the line it was compared with, and a sentence saying why it was raised.
+2. **Which units went silent?** A unit that usually reports and has stopped may be the one with the problem.
+3. **What did we find when we checked?** Each signal is recorded as being checked, a real rise, or not an outbreak, with a note. The record stays with the signal.
 
-# View logs
-docker-compose logs -f
+A signal is a reason to check. It is not a declared outbreak.
 
-# Stop services
-docker-compose down
-```
+## Try it in two minutes
 
-The application will be available at:
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8000
-- API Docs: http://localhost:8000/docs
-
-### Manual Setup
-
-#### Backend
+EpiSphere needs Python 3.9 or newer and nothing else. There is nothing to install, no database server, and no internet connection is needed once you have the files.
 
 ```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your database credentials
-
-# Run migrations
-alembic upgrade head
-
-# Start server
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+python -m episphere demo
 ```
 
-#### Frontend
+Then open <http://localhost:8765/> in a browser on the same computer. The demonstration fills a separate file with made-up reports from twelve made-up units, so you can see signals, silent units and the two-year charts.
+
+## Use it with your own reports
 
 ```bash
-cd frontend
-npm install
-npm run dev
+python -m episphere serve --db mydistrict.db
 ```
 
-## 📁 Project Structure
+Open <http://localhost:8765/>, choose **Add reports**, and give it a CSV file with one count on each row:
 
-```
-EpiSphere/
-├── backend/                 # FastAPI backend
-│   ├── app/
-│   │   ├── api/            # API routes
-│   │   ├── core/           # Core config, security, dependencies
-│   │   ├── db/             # Database models and session
-│   │   ├── ml/             # ML pipelines and models
-│   │   ├── schemas/        # Pydantic schemas
-│   │   └── services/       # Business logic
-│   ├── alembic/            # Database migrations
-│   └── requirements.txt
-├── frontend/               # Next.js frontend
-│   ├── app/                # Next.js app directory
-│   ├── components/         # React components
-│   ├── lib/                # Utilities and API clients
-│   └── public/             # Static assets
-├── docker-compose.yml      # Docker orchestration
-└── README.md
-```
+| unit | disease | week | cases |
+|---|---|---|---|
+| Chanda Clinic | Malaria | 2026W48 | 41 |
+| Chanda Clinic | Measles | 2026W48 | 0 |
+| Mwila Health Post | Malaria | 2026W48 | 17 |
 
-## 👥 User Roles
+Columns can be in any order. These column names also work: facility, organisation unit; data element; period, date; value, count. A week can be written `2026W48`, `2026-W48`, or as any date in that week.
 
-- **Public User**: View aggregated global and country-level data
-- **Country Data Officer**: Upload case data, view country dashboards
-- **Epidemiologist**: Advanced analytics, forecasting, stratified views
-- **Admin**: Manage users, diseases, permissions, alerts
+Before anything is saved you see exactly what will be added, what would correct a count already held, and which rows were refused and why. Rules it keeps:
 
-## 🔑 Features
+- A row it cannot read is refused, never guessed.
+- A blank count means no report, not zero.
+- Adding the same file twice changes nothing.
+- A corrected count keeps its old value on record.
+- A file is saved whole or not at all.
 
-### 1. Global Surveillance Dashboard
-- World map with daily/cumulative cases
-- Incidence per 100,000
-- Filters by disease, date range, region
+The more history you add, the better. With about two years or more, EpiSphere learns each unit's season. With less, it falls back to recent weeks and says so.
 
-### 2. Country-Level Dashboard
-- Time-series visualizations
-- 7-day moving averages
-- Subnational maps
-- CFR, incidence, growth rate metrics
+Everything is kept in the one file you name with `--db`. Back that file up. It holds weekly counts only: there is no table for patients and nowhere to type a patient's name.
 
-### 3. AI Outbreak Detection
-- Multiple detection algorithms:
-  - Baseline statistical thresholds
-  - Seasonal anomaly detection
-  - Isolation Forest
-  - CUSUM change detection
-  - LSTM residual anomalies
-- Automated alerts with severity levels
-
-### 4. Forecasting Engine
-- Short-term forecasts (7-30 days)
-- Models: ARIMA, Prophet, LSTM
-- Automatic model selection
-- Confidence intervals
-
-### 5. Alerts System
-- Central alert dashboard
-- Alert lifecycle management
-- Email notifications (architecture ready)
-
-### 6. Data Upload & Integration
-- CSV/Excel upload with column mapping
-- API ingestion endpoints
-- Data validation and quality checks
-
-### 7. Reporting Module
-- Weekly/Monthly epidemiological bulletins
-- Auto-generated summaries
-- Export to PDF, DOCX, CSV
-
-### 8. Monitoring & Evaluation
-- Reporting completeness tracking
-- Timeliness metrics
-- Data quality indicators
-- Performance visualizations
-
-## 🔐 Security
-
-- JWT authentication
-- Role-based access control (RBAC)
-- Data encryption at rest
-- Audit logs for data access
-- Rate limiting
-
-## 📊 API Documentation
-
-Once the backend is running, visit:
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
-
-## 🤝 Contributing
-
-This is a production system designed for real-world use by Ministries of Health and epidemiologists. Code quality, correctness, and security are paramount.
-
-## 🚀 Getting Started
-
-See [SETUP.md](./SETUP.md) for detailed setup instructions.
-
-### Quick Start
+The same work can be done from a terminal:
 
 ```bash
-# Start all services
-docker-compose up -d
-
-# Initialize database
-docker-compose exec backend python scripts/init_db.py
-
-# Access the application
-# Frontend: http://localhost:3000
-# Backend API: http://localhost:8000/docs
+python -m episphere import reports.csv --db mydistrict.db --check
 ```
-
-## 📝 License
-
-[Specify your license]
-
-## 🆘 Support
-
-For issues and questions, please refer to the documentation or contact the development team.
-
-## 🏗️ Architecture Details
-
-### Backend Structure
-
-```
-backend/
-├── app/
-│   ├── api/v1/endpoints/    # API route handlers
-│   ├── core/                # Configuration, security, database
-│   ├── db/                 # Database models
-│   ├── ml/                 # ML pipelines (outbreak detection, forecasting)
-│   ├── schemas/            # Pydantic schemas for validation
-│   └── services/           # Business logic services
-├── alembic/                # Database migrations
-└── scripts/                # Utility scripts
-```
-
-### Frontend Structure
-
-```
-frontend/
-├── app/                    # Next.js app directory (pages)
-├── components/             # React components
-├── lib/                    # Utilities and API clients
-└── public/                 # Static assets
-```
-
-### Key Technologies
-
-- **Backend**: FastAPI, SQLAlchemy, Alembic, Pydantic
-- **Frontend**: Next.js 14, React, TypeScript, TailwindCSS
-- **ML/AI**: scikit-learn, statsmodels, Prophet, PyTorch
-- **Databases**: PostgreSQL, TimescaleDB, Redis
-- **Visualization**: Apache ECharts, Leaflet (maps)
-
-## 🔧 Development
-
-### Running Tests
 
 ```bash
-# Backend tests (when implemented)
-cd backend
-pytest
-
-# Frontend tests (when implemented)
-cd frontend
-npm test
+python -m episphere import reports.csv --db mydistrict.db
 ```
 
-### Code Quality
+```bash
+python -m episphere review --db mydistrict.db
+```
 
-- Backend: Follow PEP 8, use type hints
-- Frontend: Follow ESLint rules, use TypeScript strictly
-- Both: Write docstrings and comments for complex logic
+## Finding your way around
+
+| Screen | What it is for |
+|---|---|
+| **This week** | The signals still to settle, the silent units, and how many reports came in. The four numbers at the top are links to what they count. |
+| **A signal** | The two-year chart with the usual range behind it, a checklist for the call, the form to record what you found, the other diseases at that unit and the same disease in other units. **Next new signal** takes you through the week's list without going back. |
+| **All units** | Every unit and disease for the week in one table. Find a unit by name, or show only the units with a signal or no report. |
+| **Add reports** | Three steps: choose a file, check what it holds, save. |
+| **How it works** | The method in plain words, the test record, and what it cannot tell you. |
+| **Settings** | Which diseases raise a signal on a single case, and how a disease missing from a report is read. |
+
+Every screen that shows a week has the same bar for moving in time: back, forward, pick a week, or jump to the newest.
+
+![One signal: the two-year chart, the reason, and the next signal](docs/one-signal.png)
+
+## How it decides
+
+1. **What is usual?** It takes the same weeks of the year in up to five earlier years, three weeks either side, because most diseases have a season.
+2. **Old outbreaks do not raise the bar.** Past weeks far above the rest count for less.
+3. **How much do counts bounce?** It measures the spread in the unit's own history, since disease counts vary more than chance alone.
+4. **Where is the line?** The count an ordinary week would pass about once in a hundred weeks. Above it is a signal. Two weeks running above a lower line is also a signal.
+
+Rules it never breaks: a missing report is never treated as zero; fewer than three cases never raise a signal, except for diseases where every case counts (cholera, viral haemorrhagic fevers and others you can set); and every answer shows its working.
+
+The method is in [`episphere/detect.py`](episphere/detect.py), about 230 lines with no dependencies.
+
+## Does it work?
+
+A method that flags everything finds every outbreak. So each method is scored on two things at once: how many outbreaks it finds, and how many false flags it costs.
+
+| Method | Outbreaks found | Weeks to first flag | False flags per unit per year | False flags a week in a district of 200 series |
+|---|---|---|---|---|
+| EpiSphere | 82% to 88% | 2 | 0.5 to 0.7 | 2 to 3 |
+| Common practice (mean plus two standard deviations of the last eight weeks) | 82% to 91% | 1 to 2 | 0.5 to 5.0 | 2 to 19 |
+| The engine EpiSphere used before (removed) | 100% | 1 | 9.8 to 41.4 | 38 to 159 |
+
+**These figures come from simulated reports, not real ones.** The full tables, and how to read them, are in [BENCHMARK.md](BENCHMARK.md). Run the measurement yourself:
+
+```bash
+python benchmark.py
+```
+
+The behaviour is also pinned down by 73 automated tests, run on Python 3.9 to 3.13 on every change:
+
+```bash
+python -m pip install pytest
+```
+
+```bash
+python -m pytest
+```
+
+## What it cannot tell you
+
+- A signal is a reason to check, not a declared outbreak. Most signals turn out to have an ordinary explanation.
+- A quiet week does not prove that nothing is happening. In tests, small outbreaks were missed about four times in ten.
+- The counts are only as good as the reports. A unit that reports late, or counts differently from last year, will mislead it.
+- It compares each unit with its own past. It cannot see a disease that has never been reported, or one nobody is testing for.
+- It needs history. With less than about two years of reports it falls back to recent weeks and cannot tell a season from an outbreak.
+- It does not replace the case thresholds in your national guideline. Use both.
+
+And about the software itself:
+
+- **It has not yet been tested on real historical reports.** That is the next step, and until it is done the test record shows that the method is sound, not that it is proven in the field.
+- **There is no sign-in yet.** EpiSphere answers only on the computer it runs on. Do not put it on a network.
+- It is an early version (2.0.0a1). It is for trying out alongside your present method, not for replacing it.
+
+## What was removed, and why
+
+EpiSphere was rebuilt from one question: what does a district officer need on Monday morning? The earlier version was nine products in one, running on five services, and its detection engine flagged most weeks (see the table above). These parts were removed:
+
+| Removed | Why |
+|---|---|
+| The earlier detection engine | It raised 10 to 41 false flags per unit per year. A district of 200 series would see 38 to 159 a week, which nobody can check. |
+| Patient records (names, record numbers, dates of birth) | Finding which counts need a call does not need them, and holding them is a risk to the people in them. |
+| The forecasting model | It was a placeholder that had not been trained or tested. |
+| The five services it ran on: a TimescaleDB database, Redis, a separate back end, a separate front end and the n8n workflow engine, all under Docker | One officer with one laptop cannot keep five services running. Everything is now one Python package and one file. |
+| The clinical, pharmacy and facility modules, the data lab, the global and country dashboards, the news feed and user accounts | None of them answered the question. Each can come back when it can show that it shortens the time to response. |
+
+The earlier code is still in this repository's history.
+
+## What is in this repository
+
+| Path | What it holds |
+|---|---|
+| `episphere/detect.py` | The method: is this week's count unusual? |
+| `episphere/review.py` | The weekly review: signals, silent units, completeness. |
+| `episphere/ingest.py` | Reading a CSV file, refusing what cannot be read. |
+| `episphere/store.py` | The one SQLite file everything is kept in. |
+| `episphere/web.py`, `charts.py`, `static/` | The screens and charts, drawn on the server. |
+| `episphere/simulate.py`, `demo.py` | Simulated reports for the benchmark and the demonstration. Always labelled as made up. |
+| `benchmark.py`, `BENCHMARK.md` | The test record and the script that produces it. |
+| `tests/` | The automated tests. |
+
+## Ownership
+
+EpiSphere is owned by the Africa Public Health Task Force. Copyright © 2026 Africa Public Health Task Force. All rights reserved.
+
+This repository is public so that the work can be read, checked and criticised. That does not give a licence to copy, modify, redistribute or deploy it. To ask for permission, including to use EpiSphere in a health office, write to the Task Force through [its website](https://moseschisunka.github.io/Africa-Public-Health-Task-Force/). The full notice is in [LICENSE](LICENSE).

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "episphere"
+description = "Which of this week's counts need a call? Weekly outbreak signals for district surveillance."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+dynamic = ["version"]
+authors = [{ name = "Africa Public Health Task Force" }]
+license = { file = "LICENSE" }
+
+[project.scripts]
+episphere = "episphere.__main__:main"
+
+[tool.setuptools]
+packages = ["episphere"]
+
+[tool.setuptools.dynamic]
+version = { attr = "episphere.__version__" }
+
+[tool.setuptools.package-data]
+episphere = ["static/*", "record.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

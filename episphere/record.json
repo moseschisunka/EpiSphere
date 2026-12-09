@@ -1,0 +1,38 @@
+{
+  "methods": [
+    {
+      "name": "EpiSphere",
+      "found": "82% to 88%",
+      "delay": "2",
+      "false_flags": "0.5 to 0.7",
+      "district": "2 to 3",
+      "district_range": [
+        1.8,
+        2.8
+      ]
+    },
+    {
+      "name": "Common practice: mean plus two standard deviations of the last eight weeks",
+      "found": "82% to 91%",
+      "delay": "1 to 2",
+      "false_flags": "0.5 to 5.0",
+      "district": "2 to 19",
+      "district_range": [
+        1.9,
+        19.1
+      ]
+    },
+    {
+      "name": "The engine EpiSphere used before (removed)",
+      "found": "100%",
+      "delay": "1",
+      "false_flags": "9.8 to 41.4",
+      "district": "38 to 159",
+      "district_range": [
+        37.7,
+        159.2
+      ]
+    }
+  ],
+  "note": "Measured on simulated reports, not real ones: 60 made-up health units for each of four disease patterns, five years of history and two test years holding two outbreaks of known date and size, with about 8% of weekly reports missing. The earlier engine was measured on 10 units per pattern before it was removed. A test on real historical reports is the next step and has not been done yet."
+}
