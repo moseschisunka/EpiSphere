@@ -120,7 +120,12 @@ TRIALS = [
      "conditions": [{"label": "half of missed weeks carried, 8% of weeks missing", "missing": 0.08, "late": 0.5}],
      "hypothesis": lambda c, name: "As good or Better"},
 ]
-METHODS: Dict[str, Method] = {EPISPHERE: episphere(), "EpiSphere with the district's season": episphere_with_district,
+TRIALS.append(
+    {"id": "T6", "title": "A floor on what counts as a past outbreak (amendment 1)", "reps": 10, "ours": "EpiSphere with the outlier floor",
+     "against": [EPISPHERE], "family": "amendment 1", "nominal": True,
+     "conditions": [{"label": f"{'no late reports' if late == 0 else 'half of missed weeks carried'}, 8% of weeks missing", "missing": 0.08, "late": late} for late in (0.0, 0.5)],
+     "hypothesis": lambda c, name: "As good or Better"})
+METHODS: Dict[str, Method] = {"EpiSphere with the outlier floor": episphere(outlier_floor=3.0), EPISPHERE: episphere(), "EpiSphere with the district's season": episphere_with_district,
                               "EpiSphere on the unit alone": episphere(), **COMPARATORS}
 
 
@@ -173,10 +178,12 @@ def found_flags(all_scores, all_pools, cut: float) -> Tuple[List[bool], float]:
     return flags, 52 * false / weeks
 
 
-def nominal_rate(all_scores, all_pools) -> float:
-    """Share of ordinary weeks above EpiSphere's own single-week line, at its stated setting (1 in 100)."""
+def nominal_rate(all_scores, all_pools, pattern=None) -> float:
+    """Share of ordinary weeks above EpiSphere's own single-week line, at its stated setting (1 in 100). Optionally for one pattern only."""
     above = weeks = 0
-    for scs, pool in zip(all_scores, all_pools):
+    for i, (scs, pool) in enumerate(zip(all_scores, all_pools)):
+        if pattern is not None and i != pattern:
+            continue
         for sc, s in zip(scs, pool):
             calm = np.array(B.quiet(s)) - B.T0
             vals = sc[calm]
@@ -208,6 +215,7 @@ def run_condition(trial, cond, reps: int, log=print):
             row[name] = {"flags": flags, "false": false}
             if trial.get("nominal"):
                 row[name]["nominal"] = nominal_rate(ssc, spo)
+                row[name]["nominal_rarest"] = nominal_rate(ssc, spo, pattern=len(spo) - 1)
         per_rep.append(row)
         log(f"  {trial['id']} {cond['label']}: replication {rep + 1} of {reps} " +
             "  ".join(f"{n[:28]} {np.mean(row[n]['flags']):.0%}" for n in names))
@@ -241,16 +249,24 @@ def summarise(trial, cond, per_rep) -> List[dict]:
                  "hypothesis": trial["hypothesis"](cond, name)}
         if trial.get("nominal"):
             entry["nominal"] = [float(np.mean([r[ours]["nominal"] for r in per_rep])), float(np.mean([r[name]["nominal"] for r in per_rep]))]
+            if "nominal_rarest" in per_rep[0][ours]:
+                entry["nominal_rarest"] = [float(np.mean([r[ours]["nominal_rarest"] for r in per_rep])), float(np.mean([r[name]["nominal_rarest"] for r in per_rep]))]
         out.append(entry)
     return out
 
 
+def family(trial_id: str) -> str:
+    return next((t.get("family", "main") for t in TRIALS if t["id"] == trial_id), "main")
+
+
 def finish(results: List[dict]) -> None:
-    adjusted = holm([r["p"] for r in results])
-    for r, p in zip(results, adjusted):
-        r["p_holm"] = p
-        r["verdict"] = verdict(r["difference"], r["ci"][0], r["ci"][1], p, r["ahead"])
-        r["as_hoped"] = meets(r["verdict"], r["hypothesis"])
+    """Holm correction within each family: the main protocol (T1-T5), and each amendment on its own."""
+    for fam in {family(r["trial"]) for r in results}:
+        rows = [r for r in results if family(r["trial"]) == fam]
+        for r, p in zip(rows, holm([r["p"] for r in rows])):
+            r["p_holm"] = p
+            r["verdict"] = verdict(r["difference"], r["ci"][0], r["ci"][1], p, r["ahead"])
+            r["as_hoped"] = meets(r["verdict"], r["hypothesis"])
 
 
 def provenance(results) -> dict:
@@ -264,7 +280,7 @@ def provenance(results) -> dict:
         dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "episphere", "research"], cwd=HERE.parent, capture_output=True, text=True).stdout.strip())
     except Exception:
         commit, dirty = "unknown", True
-    body = json.dumps(results, sort_keys=True).encode()
+    body = json.dumps([r for r in results if family(r["trial"]) == "main"] or results, sort_keys=True).encode()   # the main protocol; amendments get their own
     return {"python": platform.python_version(), "numpy": version("numpy"), "scipy": version("scipy"), "sklearn": version("sklearn"),
             "commit": commit, "uncommitted_changes": dirty, "seed": SEED, "units_per_pattern": UNITS, "sha256": hashlib.sha256(body).hexdigest()}
 
@@ -295,10 +311,12 @@ def table(results: List[dict]) -> str:
         nominal = [r for r in rows if "nominal" in r]
         if nominal:
             out.append("\nSecondary outcome: share of ordinary weeks above the single-week line at the stated setting, where 1% is promised.\n")
-            out.append("| Condition | Ours | Comparator |")
-            out.append("|---|---|---|")
+            out.append("| Condition | Ours | Comparator | Rarest pattern: ours | Rarest pattern: comparator |")
+            out.append("|---|---|---|---|---|")
             for r in nominal:
-                out.append(f"| {r['condition']} | {r['nominal'][0]:.2%} | {r['nominal'][1]:.2%} |")
+                rare = r.get("nominal_rarest")
+                out.append(f"| {r['condition']} | {r['nominal'][0]:.2%} | {r['nominal'][1]:.2%} | "
+                           f"{f'{rare[0]:.2%}' if rare else '—'} | {f'{rare[1]:.2%}' if rare else '—'} |")
     return "\n".join(out) + "\n"
 
 
@@ -320,6 +338,7 @@ def write(results, prov) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--only", help="run only the trial with this id, e.g. T1 (results are not saved)")
+    ap.add_argument("--add", help="run one trial (an amendment) and add it to the saved results, e.g. T6")
     ap.add_argument("--reps", type=int, help="replications for a quick look (results are not saved)")
     ap.add_argument("--check", action="store_true", help="rerun the first replication of T1's first condition and compare with the saved results")
     args = ap.parse_args()
@@ -337,6 +356,21 @@ def main() -> None:
             print(f"{name}: {got:.6f} now, {then:.6f} saved: {'same' if same else 'DIFFERENT'}")
         print("Saved results: commit", saved["provenance"]["commit"][:12], "Python", saved["provenance"]["python"], "numpy", saved["provenance"]["numpy"])
         sys.exit(0 if ok else 1)
+    if args.add:
+        path = HERE / "results" / "trials.json"
+        saved = json.loads(path.read_text())
+        trial = next(t for t in TRIALS if t["id"] == args.add)
+        print(f"{trial['id']}. {trial['title']}", flush=True)
+        added = []
+        for cond in trial["conditions"]:
+            added += summarise(trial, cond, run_condition(trial, cond, trial["reps"], log=lambda m: print(m, flush=True)))
+        results = [r for r in saved["results"] if r["trial"] != args.add] + added
+        finish(results)
+        prov = saved["provenance"]
+        prov.setdefault("amendments", {})[args.add] = {k: v for k, v in provenance(added).items() if k != "amendments"}
+        write(results, prov)
+        print(table(added))
+        return
     results = []
     for trial in TRIALS:
         if args.only and trial["id"] != args.only:
@@ -352,6 +386,9 @@ def main() -> None:
     print(table(results))
     if not args.only and not args.reps:
         prov = provenance(results)
+        for t in TRIALS:
+            if t.get("family") and any(r["trial"] == t["id"] for r in results):
+                prov.setdefault("amendments", {})[t["id"]] = {k: v for k, v in provenance([r for r in results if r["trial"] == t["id"]]).items() if k != "amendments"}
         write(results, prov)
         (HERE / "results" / "trials-partial.json").unlink(missing_ok=True)
         print("checksum", prov["sha256"])

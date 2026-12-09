@@ -151,6 +151,31 @@ of T1 and confirms that it matches the saved results exactly.
 - **Hypothesis:** As good or Better. A machine-learning model that proved Better
   would replace or join EpiSphere's method.
 
+### T6. A floor on what counts as a past outbreak (amendment 1, added 9 December 2026, before T6 was run)
+
+- **Why it was added:** while trials T1–T5 were running, the model checks on
+  the demonstration data found that calibration failed for rare diseases (16%
+  of weeks in the top tenth for a disease with about 0.1 cases a week, against
+  10% expected). Cause: when most reference weeks are zero, the down-weighting
+  of past outbreaks (3.2 in METHODS.md) treats every single past case as an
+  outlier, so the usual rate is underestimated.
+- **Existing method:** EpiSphere as tested in T1–T5.
+- **What we changed:** a past week is down-weighted only if it is at least 3
+  cases above the current estimate of the mean (`outlier_floor = 3`), the same
+  number of cases EpiSphere needs before it raises any signal. An excess of
+  fewer than 3 cases is not treated as an outbreak, in the past or now.
+- **Conditions:** 8% of weeks missing; no late reports, and half of missed
+  weeks' cases carried. 10 replications, fresh seeds as in the other trials.
+- **Primary hypothesis:** As good or Better in outbreaks found at the equal
+  false-flag budget. The two comparisons form their own Holm family.
+- **Secondary outcome:** the share of ordinary weeks above the single-week line
+  at the stated 1% setting, overall and for the rarest pattern (a case every
+  few weeks): closer to 1% with the change.
+- **Adoption rule:** the change becomes EpiSphere's default only if both
+  primary comparisons are As good or Better and the secondary outcome is
+  closer to 1% for the rarest pattern. Otherwise it stays off and the result
+  is published as it is.
+
 ## What would change our minds
 
 If a comparison comes out Worse or Inconclusive, the result is published as it
@@ -172,6 +197,15 @@ reason. None changes a hypothesis, a condition, a seed or a verdict rule.
    was not changed. All trials were rerun from the start with the fixed code;
    no results from the stopped run were kept or looked at beyond trials T1 and
    T2's progress lines.
+
+2. **A look at T6 before it ran** (9 December 2026). After amendment 1 was
+   written, and before it was committed, a smoke test of the T6 code was run
+   with 2 replications. It used the seeds of T6's first two replications, so
+   those replications were seen before the full run. It suggested that the
+   floor lowers detection slightly and makes the rarest pattern stricter than
+   promised (about 0.5% of ordinary weeks above the 1% line, against about 1.0%
+   without it). The adoption rule above was written before this look and was
+   not changed.
 
 ## References
 

@@ -60,6 +60,7 @@ class Settings:
     catch_up: bool = True          # a report after silent weeks is compared with what is usual for all those weeks
     catch_up_weeks: int = 3        # at most this many silent weeks are counted in
     clean_history: bool = True     # with catch_up, reports that followed silent weeks are left out of every baseline
+    outlier_floor: float = 0.0     # candidate (trial T6): a past week is down-weighted only if at least this many cases above the mean
 
 
 @dataclass(frozen=True)
@@ -97,7 +98,7 @@ def _seasonal_refs(counts: Counts, t: int, s: Settings) -> List[int]:
     return refs
 
 
-def _robust(refs: Sequence[int]) -> Tuple[float, float, float]:
+def _robust(refs: Sequence[int], floor: float = 0.0) -> Tuple[float, float, float]:
     """Mean and spread of earlier weeks, with past outbreak weeks counting for less.
 
     The first guess comes from the middle value and from the weeks below it,
@@ -113,7 +114,8 @@ def _robust(refs: Sequence[int]) -> Tuple[float, float, float]:
     weights = [1.0] * n
     for _ in range(2):
         sd = sqrt(spread * mean)
-        weights = [1.0 if r - mean <= 2.58 * sd else (2.58 * sd / (r - mean)) ** 2 for r in refs]
+        cut = max(2.58 * sd, floor)       # with `floor`, a week fewer than `floor` cases above the mean is never treated as an outbreak
+        weights = [1.0 if r - mean <= cut else (cut / (r - mean)) ** 2 for r in refs]
         total = sum(weights)
         mean = max(sum(w * r for w, r in zip(weights, refs)) / total, 0.5 / n)
         spread = max(1.0, sum(w * (r - mean) ** 2 for w, r in zip(weights, refs)) / (mean * max(total - 1.0, 1.0)))
@@ -197,7 +199,7 @@ class _Work:
     def season(self, t: int) -> Optional[Tuple[float, float, float, int]]:
         if t not in self._season:
             refs = _seasonal_refs(self.c, t, self.s)
-            self._season[t] = (*_robust(refs), len(refs)) if len(refs) >= self.s.min_seasonal_weeks else None
+            self._season[t] = (*_robust(refs, self.s.outlier_floor), len(refs)) if len(refs) >= self.s.min_seasonal_weeks else None
         return self._season[t]
 
     def level(self, t: int) -> float:
@@ -237,7 +239,7 @@ class _Work:
             recent = [self.c[i] for i in range(max(0, t - s.recent_gap - s.recent_weeks), max(0, t - s.recent_gap)) if _one_week_report(self.c, i, s)]
             if len(recent) < s.min_recent_weeks:
                 return None
-            mean, spread, n = _robust(recent)
+            mean, spread, n = _robust(recent, s.outlier_floor)
             used, basis = len(recent), "recent weeks"
         return mean, spread * mean * (1 + 1 / n), basis, used
 

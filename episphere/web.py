@@ -656,17 +656,18 @@ EpiSphere compares it with what is usual for all of those weeks together. The <a
         if last < first:
             return self.page("Model checks", "<h1>Model checks</h1>" + self._empty(), "checks")
         report = checks.run(self.store, last)
-        kind = {checks.HOLDS: "holds", checks.SMALL: "small", checks.AGAINST: "against", checks.UNKNOWN: "unknown"}
+        kind = {checks.HOLDS: "holds", checks.SMALL: "minor", checks.AGAINST: "against", checks.UNKNOWN: "unknown"}
         counts = {v: sum(c.verdict == v for c in report.checks) for v in kind}
         cards = "".join(f"""<article class="check {kind[c.verdict]}" id="{c.key}"><header><h2>{esc(c.assumption)}</h2>
 <span class="verdict">{esc(c.verdict)}</span></header>
 <p><strong>Why it matters.</strong> {esc(c.why)}</p>
 <p><strong>What your data show.</strong> {esc(c.result)}</p>{f'<p class="advice"><strong>What to do.</strong> {esc(c.advice)}</p>' if c.advice else ""}
 <details><summary>The test used</summary><p>{esc(c.test)}</p></details></article>""" for c in report.checks)
-        summary = ", ".join(f"{n} {v.lower()}" for v, n in counts.items() if n)
+        summary = " · ".join(f"{v}: {n}" for v, n in counts.items() if n)
         body = f"""<h1>Model checks</h1>
 <p class="lede">Every method rests on assumptions. These checks test EpiSphere's assumptions on your own reports, so you can see whether its signals can be trusted here.</p>
-<p>Checked on the last two years of reports up to week {esc(weeks.label(last))}: {report.series} unit and disease series, {report.weeks:,} weeks. Weeks an officer recorded as a real rise are left out. Result: {esc(summary)}.</p>
+<p>Checked on the last two years of reports up to {esc(weeks.label(last))}: {report.series} unit and disease series, {report.weeks:,} weeks. Weeks an officer recorded as a real rise are left out.</p>
+<p class="checks-summary"><strong>{esc(summary)}</strong></p>
 <p class="small">With thousands of weeks a statistical test detects departures too small to matter. So each verdict weighs the test and the size of the departure:
 <strong>Holds</strong> (the test finds nothing), <strong>Small departure</strong> (the test finds something, but within the stated margin) or <strong>Does not hold</strong>.
 The full reasoning and references are in <a href="{SOURCE}/blob/main/METHODS.md">METHODS.md</a>.</p>

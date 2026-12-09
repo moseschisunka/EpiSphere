@@ -72,10 +72,16 @@ def build(seed: int = 7, last_week: int = None) -> List[Tuple[str, str, int, int
         if unit == "Demo Clinic 02":      # an outbreak last quarter, to browse back to
             outbreak("Typhoid fever", n - 16, 6, 12)
 
+        # Like many real units, most send a missed week's cases with their next report.
+        carries = Random(f"{seed}-{unit}").random() < 0.75
         for name, counts in series.items():
+            held = 0
             for t, c in enumerate(counts):
-                if t not in missing:
-                    rows.append((unit, name, first + t, int(c)))
+                if t in missing:
+                    held += int(c) if carries else 0
+                else:
+                    rows.append((unit, name, first + t, int(c) + held))
+                    held = 0
     return rows
 
 
