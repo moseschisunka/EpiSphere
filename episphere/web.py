@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, urlencode
 
-from . import __owner__, __version__, charts, ingest, review, weeks
+from . import __owner__, __version__, charts, checks, ingest, review, weeks
 from .store import OUTCOMES, Store
 
 STATIC = Path(__file__).parent / "static"
@@ -99,7 +99,7 @@ class App:
             ("GET", "/units"): self.units, ("GET", "/add"): self.add, ("POST", "/add"): self.add_preview,
             ("POST", "/add/apply"): self.add_apply, ("POST", "/add/discard"): self.add_discard,
             ("GET", "/settings"): self.settings, ("POST", "/settings"): self.save_settings,
-            ("GET", "/how"): self.how, ("GET", "/signals.csv"): self.signals_csv, ("GET", "/example.csv"): self.example_csv,
+            ("GET", "/how"): self.how, ("GET", "/checks"): self.model_checks, ("GET", "/signals.csv"): self.signals_csv, ("GET", "/example.csv"): self.example_csv,
         }
 
     def _send(self, start_response, status: str, html: str):
@@ -141,7 +141,7 @@ class App:
             return "".join(f'<a href="{href}{w if key in ("week", "units") else ""}"{current if key == active else ""}>{label}</a>' for href, label, key in items)
 
         main_menu = menu([("/", "This week", "week"), ("/units", "All units", "units"), ("/add", "Add reports", "add")])
-        more_menu = menu([("/how", "How it works", "how"), ("/settings", "Settings", "settings")])
+        more_menu = menu([("/how", "How it works", "how"), ("/checks", "Model checks", "checks"), ("/settings", "Settings", "settings")])
         if self.readonly:
             demo = ('<aside class="demo" aria-label="Demonstration data"><strong>Demonstration.</strong> Every unit and number here is made up, '
                     'and nothing can be saved on this page. <a href="/-/try/">Try EpiSphere on your own data</a>, or read <a href="/-/">what it is for</a>.</aside>')
@@ -580,6 +580,11 @@ Set these to match your national guideline; EpiSphere's first guess is only a st
 A week in which the unit sent nothing at all is never read as zero.</p></div>
 <label class="choice"><input type="radio" name="blanks" value="1"{' checked' if self.store.blanks_are_zero else ''}><span>Read it as zero cases, when the unit reported other diseases that week</span></label>
 <label class="choice"><input type="radio" name="blanks" value="0"{'' if self.store.blanks_are_zero else ' checked'}><span>Read it as not reported</span></label></section>
+<section class="block"><div class="block-head"><h2>A report sent after silent weeks</h2>
+<p>When a unit misses a week, some send that week's cases with their next report. That report then looks larger than one week.
+EpiSphere compares it with what is usual for all of those weeks together. The <a href="/checks#late">checks</a> show whether your units do this.</p></div>
+<label class="choice"><input type="radio" name="catch_up" value="1"{' checked' if self.store.settings.catch_up else ''}><span>It may include the missed weeks' cases (recommended unless the checks say otherwise)</span></label>
+<label class="choice"><input type="radio" name="catch_up" value="0"{'' if self.store.settings.catch_up else ' checked'}><span>It holds one week's cases only</span></label></section>
 <button class="btn" type="submit">Save settings</button></form>"""
         return self.page("Settings", body, "settings")
 
@@ -589,6 +594,8 @@ A week in which the unit sent nothing at all is never read as zero.</p></div>
                 self.store.set_any_case(d["id"], form[f"rule_{d['id']}"] == "1")
         if form.get("blanks") in ("0", "1"):
             self.store.set("blanks_are_zero", str(form["blanks"]))
+        if form.get("catch_up") in ("0", "1"):
+            self.store.set("catch_up", str(form["catch_up"]))
         self.store.bump()
         return ("redirect", "/settings?saved=1")
 
@@ -619,8 +626,33 @@ A week in which the unit sent nothing at all is never read as zero.</p></div>
 <li>Every answer shows the count, what was usual and the line it was compared with.</li><li>It stores weekly counts only. There is nowhere to put a patient's name.</li></ul></div></section>
 <section class="block"><div class="block-head"><h2>Does it work? The test record</h2>
 <p>A method that flags everything finds every outbreak. So each method is scored on two things at once: how many outbreaks it finds, and how many false flags it costs.</p></div>{table}</section>
+<section class="block"><div class="block-head"><h2>Do its assumptions hold for your district?</h2>
+<p>The test record above uses simulated reports. The <a href="/checks">model checks</a> test the method's assumptions on your own reports: whether ordinary weeks behave as it expects, whether false flags come as often as promised, and whether late reports carry missed weeks' cases.</p></div></section>
 <section class="block" id="limits"><div class="block-head"><h2>What it cannot tell you</h2></div><ul class="checks plain">{"".join(f"<li>{esc(l)}</li>" for l in LIMITS)}</ul></section>"""
         return self.page("How it works", body, "how")
+
+    # ------------------------------------------------------------ model checks
+    def model_checks(self, query, form) -> str:
+        first, last = self._range()
+        if last < first:
+            return self.page("Model checks", "<h1>Model checks</h1>" + self._empty(), "checks")
+        report = checks.run(self.store, last)
+        kind = {checks.HOLDS: "holds", checks.SMALL: "small", checks.AGAINST: "against", checks.UNKNOWN: "unknown"}
+        counts = {v: sum(c.verdict == v for c in report.checks) for v in kind}
+        cards = "".join(f"""<article class="check {kind[c.verdict]}" id="{c.key}"><header><h2>{esc(c.assumption)}</h2>
+<span class="verdict">{esc(c.verdict)}</span></header>
+<p><strong>Why it matters.</strong> {esc(c.why)}</p>
+<p><strong>What your data show.</strong> {esc(c.result)}</p>{f'<p class="advice"><strong>What to do.</strong> {esc(c.advice)}</p>' if c.advice else ""}
+<details><summary>The test used</summary><p>{esc(c.test)}</p></details></article>""" for c in report.checks)
+        summary = ", ".join(f"{n} {v.lower()}" for v, n in counts.items() if n)
+        body = f"""<h1>Model checks</h1>
+<p class="lede">Every method rests on assumptions. These checks test EpiSphere's assumptions on your own reports, so you can see whether its signals can be trusted here.</p>
+<p>Checked on the last two years of reports up to week {esc(weeks.label(last))}: {report.series} unit and disease series, {report.weeks:,} weeks. Weeks an officer recorded as a real rise are left out. Result: {esc(summary)}.</p>
+<p class="small">With thousands of weeks a statistical test detects departures too small to matter. So each verdict weighs the test and the size of the departure:
+<strong>Holds</strong> (the test finds nothing), <strong>Small departure</strong> (the test finds something, but within the stated margin) or <strong>Does not hold</strong>.
+The full reasoning and references are in <a href="{SOURCE}/blob/main/METHODS.md">METHODS.md</a>.</p>
+<div class="checks-list">{cards}</div>"""
+        return self.page("Model checks", body, "checks")
 
     # ----------------------------------------------------------------- export
     def signals_csv(self, query, form):

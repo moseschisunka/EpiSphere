@@ -26,7 +26,7 @@ def pages(out: Path):
 def test_every_part_is_written(site):
     out, count = site
     for file in ("index.html", "404.html", ".nojekyll", "static/style.css", "static/app.js", "static/browser.js", "try/index.html", "try/episphere.zip",
-                 "demo/index.html", "demo/units/index.html", "demo/how/index.html", "demo/add/index.html", "demo/settings/index.html", "demo/example.csv",
+                 "demo/index.html", "demo/units/index.html", "demo/how/index.html", "demo/checks/index.html", "demo/add/index.html", "demo/settings/index.html", "demo/example.csv",
                  "demo/week/2026W48/index.html", "demo/week/2026W48/units/index.html", "demo/week/2026W49/signals.csv"):
         assert (out / file).is_file(), file
     assert not (out / "demo/week/2026W47").exists()                  # only the weeks asked for

@@ -59,7 +59,7 @@ class Site:
             return path, path[1:]
         if path == "/example.csv":
             return path, DEMO + "example.csv"
-        if path in ("/add", "/settings", "/how"):
+        if path in ("/add", "/settings", "/how", "/checks"):
             return path, f"{DEMO}{path[1:]}/index.html"
         try:
             week = max(self.first, min(weeks.parse(query["week"]), self.last)) if "week" in query else self.last

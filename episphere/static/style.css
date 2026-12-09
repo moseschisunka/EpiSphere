@@ -379,3 +379,18 @@ main:focus { outline: none; }
 @media (max-width: 860px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .facts { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) { .land .figure-card { overflow-x: auto; } .land .ranges { min-width: 560px; } }
+
+/* model checks */
+.checks-list { display: grid; gap: 14px; margin-top: 18px; }
+.check { border: 1px solid var(--axis); border-left: 5px solid var(--axis); border-radius: 10px; background: var(--surface); padding: 14px 18px; }
+.check header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.check h2 { font-size: 1.02rem; margin: 0 0 6px; }
+.check p { margin: 6px 0; }
+.check .verdict { font-size: .78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--axis); white-space: nowrap; }
+.check.holds { border-left-color: var(--ink); }
+.check.small { border-left-color: var(--warn-rule); }
+.check.small .verdict { background: var(--warn-tint); border-color: var(--warn-rule); }
+.check.against { border-left-color: var(--signal); }
+.check.against .verdict { background: var(--signal-tint); border-color: var(--signal); }
+.check.unknown { border-left-style: dashed; }
+.check details summary { cursor: pointer; color: var(--ink-2); font-size: .9rem; }

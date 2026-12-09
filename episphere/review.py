@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 from .detect import Settings, _limits, assess
+from .district import District
 from .store import Store
 
 HISTORY = 330          # weeks of history handed to the detector; it looks back five years
@@ -29,16 +30,30 @@ def series(rows: Dict[int, int], reported: set, upto: int, blanks_are_zero: bool
     return start, counts
 
 
-def run(store: Store, week: int, settings: Settings = Settings()) -> int:
-    """Assess every unit and disease for one week and save the answers. Returns how many were assessed."""
+def districts(store: Store, week: int, settings: Optional[Settings] = None) -> Dict[int, Tuple[District, Dict[int, Tuple[int, List[Optional[int]]]]]]:
+    """For each disease: every unit's counts up to `week`, and the district model built from them all.
+
+    The district model tells a unit with too little history of its own what is usual,
+    going by the season in the district's other units (see district.py).
+    """
+    settings = settings or store.settings
     reported = store.reported_weeks()
-    any_case = {d["id"]: bool(d["any_case"]) for d in store.diseases()}
     blanks = store.blanks_are_zero
-    out = []
+    grouped: Dict[int, Dict[int, Tuple[int, List[Optional[int]]]]] = {}
     for (uid, did), rows in store.pair_rows(week).items():
-        _, counts = series(rows, reported.get(uid, set()), week, blanks)
-        a = assess(counts, settings=settings, any_case=any_case.get(did, False))
-        out.append((uid, did, a.status, a.observed, a.expected, a.threshold, a.basis, a.weeks_used, a.rule, a.reason))
+        grouped.setdefault(did, {})[uid] = series(rows, reported.get(uid, set()), week, blanks)
+    return {did: (District(units, settings), units) for did, units in grouped.items()}
+
+
+def run(store: Store, week: int, settings: Optional[Settings] = None) -> int:
+    """Assess every unit and disease for one week and save the answers. Returns how many were assessed."""
+    settings = settings or store.settings
+    any_case = {d["id"]: bool(d["any_case"]) for d in store.diseases()}
+    out = []
+    for did, (district, units) in districts(store, week, settings).items():
+        for uid, (_, counts) in units.items():
+            a = assess(counts, settings=settings, any_case=any_case.get(did, False), district=district.provider(uid))
+            out.append((uid, did, a.status, a.observed, a.expected, a.threshold, a.basis, a.weeks_used, a.rule, a.reason))
     store.save_assessments(week, out)
     return len(out)
 
@@ -112,18 +127,20 @@ def summary(store: Store, week: int) -> Summary:
                    within_usual=sum(r["status"] == "expected" for r in rows))
 
 
-def history(store: Store, uid: int, did: int, upto: int, span: int = 104, settings: Settings = Settings()) -> List[dict]:
+def history(store: Store, uid: int, did: int, upto: int, span: int = 104, settings: Optional[Settings] = None) -> List[dict]:
     """The last `span` weeks of one unit and disease, each with what was usual and where the line was."""
-    rows = store.rows_for(uid, did)
-    if not rows:
+    settings = settings or store.settings
+    found = districts(store, upto, settings).get(did)
+    if not found or uid not in found[1]:
         return []
-    reported = store.unit_weeks(uid)
+    district, units = found
     disease = store.disease(did)
-    start, counts = series(rows, reported, upto, store.blanks_are_zero)
+    start, counts = units[uid]
+    usual = district.provider(uid)
     out = []
     for t in range(max(0, len(counts) - span), len(counts)):
-        a = assess(counts, t, settings, bool(disease["any_case"]))
-        limits = None if disease["any_case"] else _limits(counts, t, settings)
+        a = assess(counts, t, settings, bool(disease["any_case"]), district=usual)
+        limits = None if disease["any_case"] else _limits(counts, t, settings, usual)
         out.append({"week": start + t, "cases": counts[t], "status": a.status,
                     "expected": limits[0] if limits else None, "line": limits[1] if limits else None})
     return out

@@ -1,0 +1,172 @@
+# Trial protocol
+
+This file sets out, before the trials are run, what each trial tests, what it is
+compared with and what result would count as success. The code that runs them is
+`research/trials.py`; the results are written to `research/results/trials.md`
+and `research/results/trials.json`. The protocol was committed to the repository
+before the results, and the git history shows the order.
+
+## Status of every result here
+
+**On trial.** Every trial below uses simulated reports, whose outbreaks we
+planted ourselves (see `episphere/simulate.py`). Simulated trials can show that a
+change does what it was designed to do under stated conditions. They cannot show
+that it works on real reports, whose patterns may differ in ways the simulator
+does not include. A method stays "on trial" until a body outside the Africa
+Public Health Task Force has tested it on real surveillance data and published or
+confirmed the result.
+
+Some trials confirm effects first seen in exploratory runs (`research/bakeoff.py`,
+`research/new_units.py`). To keep those runs from colouring the confirmatory
+ones, the trials use seeds that were never used during development (from
+1,000,000 upwards), and every setting of EpiSphere was fixed before they ran.
+
+## Framework
+
+The trials follow the ADEMP structure for simulation studies (Morris, White and
+Crowther, 2019): **A**ims (each trial's hypotheses, below), **D**ata-generating
+mechanisms (`episphere/simulate.py`: four disease patterns, from about 0.4 to 60
+cases a week, with seasons, drift, overdispersion, an old outbreak in the
+history, missing weeks and late cases, and two planted outbreaks in the test
+years of each unit; sizes of 2, 4 and 8 usual weekly spreads at peak),
+**E**stimands (the share of planted outbreaks found while still going on, at a
+fixed false-flag budget), **M**ethods (EpiSphere and the comparators named in
+each trial) and **P**erformance measures (below). Every result is given with
+its Monte Carlo standard error, so that a reader can see how much of it is
+simulation noise.
+
+## Reproducing every number
+
+`python research/trials.py` runs every trial from fixed seeds and writes the
+results with the versions of Python, numpy and scikit-learn, the git commit of
+the code and a checksum of the results. The same code, seeds and versions give
+the same numbers. `python research/trials.py --check` reruns one replication
+of T1 and confirms that it matches the saved results exactly.
+
+## How every trial is run
+
+1. **Replications.** Each trial condition is run 10 times (3 times for the
+   machine-learning trial, which is slow). Each replication draws two fresh groups
+   of simulated units: one to set each method's strictness, one to score it.
+2. **Equal false-flag budget.** A method that flags more weeks finds more
+   outbreaks, so each method's strictness is set, on the first group, to give 0.6
+   false flags per unit per year over all four disease patterns together. One
+   strictness for all patterns: a district cannot tune a method per disease.
+3. **Primary outcome.** The share of planted outbreaks found while they were
+   still going on, in the second group.
+4. **Paired comparison.** Both methods see exactly the same outbreaks, so each
+   outbreak gives a pair (found or not by ours, found or not by the comparator).
+   The difference is tested with the exact McNemar test (McNemar, 1947) on the
+   pairs where the two methods disagree, pooled over replications.
+5. **Uncertainty.** The 95% confidence interval for the difference comes from
+   the spread of the difference across replications (t distribution with
+   replications − 1 degrees of freedom), so it includes the variation that comes
+   from setting the strictness on different units. The Monte Carlo standard
+   error of each method's share found is the standard deviation across
+   replications divided by the square root of their number.
+6. **Many comparisons.** Every primary comparison in this file is corrected
+   together with the Holm method (Holm, 1979), so that running many comparisons
+   does not make a chance difference look real.
+
+## Verdicts, fixed in advance
+
+| Verdict | Rule |
+|---|---|
+| Better | difference above 0, Holm-corrected p below 0.05, and ours ahead in at least 80% of replications |
+| As good | not Better, and the lower end of the 95% CI for the difference above −3 percentage points (non-inferiority margin) |
+| Worse | the upper end of the 95% CI below 0 |
+| Inconclusive | anything else |
+
+## The trials
+
+### T1. The catch-up rule
+
+- **Existing method:** the same seasonal negative-binomial baseline with a
+  one-week comparison for every report, which is what Farrington-type methods
+  (Farrington et al., 1996; Noufaily et al., 2013) and EpiSphere before this
+  change do.
+- **What we changed:** a report that follows up to three silent weeks is compared
+  with what is usual for all of those weeks together, because many units send the
+  missed weeks' cases with their next report. Reports that followed silent weeks
+  are also left out when learning what one week looks like (see T2).
+- **Conditions:** the share of missed weeks whose cases arrive with the next
+  report: 0, 0.25, 0.5, 0.75 and 1. Missing weeks: 8%.
+- **Hypotheses:** Better when the share is 0.25 or more. At 0 the rule is the
+  wrong setting (the model checks would say to switch it off), and the trial
+  measures what that costs: the hypothesis is As good.
+
+### T2. Leaving catch-up reports out of the baseline
+
+- **Existing method:** EpiSphere with the catch-up rule, learning the season from
+  every report, including those that followed silent weeks.
+- **What we changed:** with the catch-up rule on, a report that followed a silent
+  week is not used to learn what one week looks like. The model check for
+  calibration (randomised PIT; Czado, Gneiting and Held, 2009) found that such
+  reports raised the baseline and its spread, so that ordinary weeks crossed the
+  line less often than promised.
+- **Conditions:** share of missed weeks' cases carried: 0.5 and 1.
+- **Hypotheses:** primary, As good or Better in outbreaks found at equal
+  false-flag budget. Secondary (not part of the Holm family): at EpiSphere's
+  stated setting, the share of ordinary weeks above the single-week line is
+  closer to the promised 1%.
+
+### T3. EpiSphere against established methods
+
+- **Existing methods:** improved Farrington (Noufaily et al., 2013), the method
+  used by the UK Health Security Agency and the default in the R surveillance
+  package; a seasonal regression of the Serfling type (Serfling, 1963); the
+  original Farrington method (Farrington et al., 1996); and EARS C2 (Hutwagner et
+  al., 2003), used in many district systems.
+- **What we changed:** described in METHODS.md. In short: the same weeks of the
+  year in up to five earlier years, robust down-weighting of past outbreaks, a
+  negative-binomial spread, a level adjustment for growth, a two-weeks-running
+  rule and the catch-up rule.
+- **Conditions:** no late reports, and half of the missed weeks' cases carried,
+  each with 3% and 15% of weeks missing.
+- **Hypotheses:** with no late reports, As good as improved Farrington and
+  seasonal regression, and Better than Farrington (1996) and EARS C2. With late
+  reports, Better than all four.
+
+### T4. Units with less than two years of reports
+
+- **Existing method:** EpiSphere on the unit alone, which falls back to the last
+  few weeks when it has too little history to know the season.
+- **What we changed:** such a unit borrows the season's shape from the other units
+  of its district (the median, over established units, of each unit's seasonal
+  baseline divided by its yearly average), scaled to the new unit's own level.
+- **Conditions:** districts of 12 units with one shared season and different
+  sizes; four units started reporting one year before the test years. Scored on
+  the new units only, for the three patterns that have a season.
+- **Hypothesis:** Better.
+
+### T5. Machine learning
+
+- **Existing methods:** gradient-boosted trees with a Poisson loss (Friedman,
+  2001; scikit-learn's HistGradientBoostingRegressor), a multi-layer perceptron
+  (scikit-learn's MLPRegressor) and an isolation forest (Liu, Ting and Zhou,
+  2008), set up as in `research/bakeoff.py`.
+- **Comparison:** EpiSphere against each, with half of missed weeks' cases
+  carried and 8% of weeks missing. Three replications only, because the
+  gradient-boosted trees are refitted many times and are slow.
+- **Hypothesis:** As good or Better. A machine-learning model that proved Better
+  would replace or join EpiSphere's method.
+
+## What would change our minds
+
+If a comparison comes out Worse or Inconclusive, the result is published as it
+is, and the method's description says so. A trial is not re-run with new seeds or
+new settings to change a verdict; a new trial with its own protocol is added
+instead.
+
+## References
+
+- Czado C, Gneiting T, Held L (2009). Predictive model assessment for count data. *Biometrics* 65:1254–1261.
+- Farrington CP, Andrews NJ, Beale AD, Catchpole MA (1996). A statistical algorithm for the early detection of outbreaks of infectious disease. *J R Stat Soc A* 159:547–563.
+- Friedman JH (2001). Greedy function approximation: a gradient boosting machine. *Ann Stat* 29:1189–1232.
+- Holm S (1979). A simple sequentially rejective multiple test procedure. *Scand J Stat* 6:65–70.
+- Hutwagner L, Thompson W, Seeman GM, Treadwell T (2003). The bioterrorism preparedness and response Early Aberration Reporting System (EARS). *J Urban Health* 80(Suppl 1):i89–i96.
+- Liu FT, Ting KM, Zhou ZH (2008). Isolation forest. *Proc IEEE ICDM*, 413–422.
+- Morris TP, White IR, Crowther MJ (2019). Using simulation studies to evaluate statistical methods. *Stat Med* 38:2074–2102.
+- McNemar Q (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika* 12:153–157.
+- Noufaily A, Enki DG, Farrington P, Garthwaite P, Andrews N, Charlett A (2013). An improved algorithm for outbreak detection in multiple surveillance systems. *Stat Med* 32:1206–1222.
+- Serfling RE (1963). Methods for current statistical analysis of excess pneumonia-influenza deaths. *Public Health Rep* 78:494–506.

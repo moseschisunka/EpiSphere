@@ -82,6 +82,19 @@ class Store:
         self.set("version", str(self.version + 1))
 
     @property
+    def settings(self):
+        """The method's settings, with the choices made on the Settings screen."""
+        from .detect import Settings
+        return Settings(catch_up=self.get("catch_up", "1") == "1")
+
+    def real_rises(self) -> set:
+        """(unit, disease, week) of every signal whose latest record says it was a real rise."""
+        latest = {}
+        for r in self.db.execute("SELECT unit_id, disease_id, week, outcome FROM actions ORDER BY id"):
+            latest[(r["unit_id"], r["disease_id"], r["week"])] = r["outcome"]
+        return {k for k, v in latest.items() if v == "real"}
+
+    @property
     def blanks_are_zero(self) -> bool:
         """When a unit sent a report for a week but left a disease out, read that as zero cases."""
         return self.get("blanks_are_zero", "1") == "1"
