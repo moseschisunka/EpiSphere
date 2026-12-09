@@ -40,10 +40,23 @@ def plural(n: int, one: str, many: Optional[str] = None) -> str:
     return f"{n:,} {one if n == 1 else (many or one + 's')}"
 
 
+def signal_card(x: dict, counts: List[Optional[int]], href: str) -> str:
+    """One signal as it appears on the weekly screen: where, what, how many, and why it was raised."""
+    cls, state, seen = STATE_CLASS[x["state"]], STATE_LABEL[x["state"]], x["observed"]
+    noun = "case" if seen == 1 else "cases"
+    button = "Open and record" if x["state"] == "new" else "Open"
+    return f"""<article class="card {cls}">
+<div class="card-head"><span class="chip {cls}">{state}</span><span class="rule">{esc(x["rule"] or "")}</span></div>
+<h3><a href="{href}">{esc(x["disease"])}</a></h3><p class="where">{esc(x["unit"])}</p>
+<div class="card-body">{charts.sparkline(counts)}<p class="figure"><strong>{seen:,}</strong><span>{noun}</span></p></div>
+<p class="reason">{esc(x["reason"])}</p><p><a class="btn sm" href="{href}">{button}<span class="vh">: {esc(x["disease"])} at {esc(x["unit"])}</span></a></p></article>"""
+
+
 class App:
-    def __init__(self, store: Store, allowed_hosts=(), readonly: bool = False, shown_weeks: Optional[int] = None):
+    def __init__(self, store: Store, allowed_hosts=(), readonly: bool = False, shown_weeks: Optional[int] = None, inbrowser: bool = False):
         self.store = store
         self.readonly = readonly          # the online demonstration: nothing can be saved
+        self.inbrowser = inbrowser        # running inside a web browser, on the visitor's own reports
         self.shown_weeks = shown_weeks    # show only this many of the newest weeks
         self.token = secrets.token_urlsafe(24)  # stops other web pages from posting forms to this one
         self.hosts = {"localhost", "127.0.0.1", "[::1]", "::1"} | {h.lower() for h in allowed_hosts}
@@ -86,7 +99,7 @@ class App:
             ("GET", "/units"): self.units, ("GET", "/add"): self.add, ("POST", "/add"): self.add_preview,
             ("POST", "/add/apply"): self.add_apply, ("POST", "/add/discard"): self.add_discard,
             ("GET", "/settings"): self.settings, ("POST", "/settings"): self.save_settings,
-            ("GET", "/how"): self.how, ("GET", "/signals.csv"): self.signals_csv,
+            ("GET", "/how"): self.how, ("GET", "/signals.csv"): self.signals_csv, ("GET", "/example.csv"): self.example_csv,
         }
 
     def _send(self, start_response, status: str, html: str):
@@ -130,11 +143,15 @@ class App:
         main_menu = menu([("/", "This week", "week"), ("/units", "All units", "units"), ("/add", "Add reports", "add")])
         more_menu = menu([("/how", "How it works", "how"), ("/settings", "Settings", "settings")])
         if self.readonly:
-            demo = ('<aside class="demo" aria-label="Demonstration data"><strong>Online demonstration.</strong> Every unit and number here is made up, '
-                    f'and nothing can be saved on this page. To use EpiSphere with your own reports, run it on your own computer: <a href="{SOURCE}#readme">how to get it</a>.</aside>')
+            demo = ('<aside class="demo" aria-label="Demonstration data"><strong>Demonstration.</strong> Every unit and number here is made up, '
+                    'and nothing can be saved on this page. <a href="/-/try/">Try EpiSphere on your own data</a>, or read <a href="/-/">what it is for</a>.</aside>')
             body = re.sub(r'<input type="hidden" name="token" value="[^"]*">', "", body)
             body = body.replace('type="submit">', 'type="submit" disabled>')
             body = re.sub(r'(<form method="post".*?)</form>', r'\1<p class="locked">Nothing can be saved in the online demonstration.</p></form>', body, flags=re.S)
+        elif self.inbrowser:
+            demo = ('<aside class="demo own" aria-label="Where your reports are kept"><strong>Your reports stay on this computer.</strong> This copy of EpiSphere runs inside your browser. '
+                    'Nothing you add is sent to us or to anyone else. <span class="own-actions"><a href="../#tell-us">Tell us how it went</a>'
+                    '<button type="button" data-own="save">Save a copy of my reports</button><button type="button" data-own="forget">Remove my reports from this browser</button></span></aside>')
         elif self.store.get("demo") == "1":
             demo = ('<aside class="demo" aria-label="Demonstration data"><strong>Demonstration data.</strong> Every unit and number here is made up, to show how EpiSphere works. '
                     'Start a real file with <code>python -m episphere serve --db mydistrict.db</code>.</aside>')
@@ -188,17 +205,22 @@ class App:
         head = (f'<div class="weekbar"><div class="when-now">{step(week - 1, "‹", "Previous week")}<div><{heading} class="wk">{weeks.label(week)}</{heading}>'
                 f'<p class="sub">{weeks.span(week)}</p></div>{step(week + 1, "›", "Next week")}</div>')
         picker = f'<label for="jump">Go to week</label><select id="jump" name="week" data-auto>{options}</select>'
-        if self.readonly:   # no server to send a form to: the script follows the chosen week's link
+        if self.readonly or self.inbrowser:   # no server to send a form to: the script follows the chosen week's link
             return f'{head}<div class="jump">{picker}{newest}</div></div>'
         return (f'{head}<form class="jump" method="get" action="{path}">{hidden}{picker}'
                 f'<button class="btn ghost sm" type="submit">Go</button>{newest}</form></div>')
 
     def _empty(self) -> str:
-        return self.page("Start here", """
+        if self.inbrowser:
+            first = '<p class="small">To see it working first, open <a href="../demo/">the demonstration</a>, which uses made-up data.</p>'
+        else:
+            first = ('<p class="small">To see it working first, stop this program and run <code>python -m episphere demo</code>, '
+                     'which fills a separate file with made-up data.</p>')
+        return self.page("Start here", f"""
 <section class="empty"><h1>No reports yet</h1>
 <p class="lede">EpiSphere answers one question each week: which of this week's counts need a call? To begin, give it your weekly counts.</p>
 <p><a class="btn" href="/add">Add weekly reports</a> <a class="btn ghost" href="/how">How it works</a></p>
-<p class="small">To see it working first, stop this program and run <code>python -m episphere demo</code>, which fills a separate file with made-up data.</p></section>""")
+{first}</section>""")
 
     # ------------------------------------------------------------ this week
     def this_week(self, query, form) -> str:
@@ -238,14 +260,7 @@ class App:
             for x in s.signals:
                 _, counts = review.series(self.store.rows_for(x["unit_id"], x["disease_id"]), reported.get(x["unit_id"], set()), week, self.store.blanks_are_zero)
                 href = "/series?unit=%d&amp;disease=%d&amp;week=%s" % (x["unit_id"], x["disease_id"], code)
-                cls, state, seen = STATE_CLASS[x["state"]], STATE_LABEL[x["state"]], x["observed"]
-                noun = "case" if seen == 1 else "cases"
-                button = "Open and record" if x["state"] == "new" else "Open"
-                cards.append(f"""<article class="card {cls}">
-<div class="card-head"><span class="chip {cls}">{state}</span><span class="rule">{esc(x["rule"] or "")}</span></div>
-<h3><a href="{href}">{esc(x["disease"])}</a></h3><p class="where">{esc(x["unit"])}</p>
-<div class="card-body">{charts.sparkline(counts)}<p class="figure"><strong>{seen:,}</strong><span>{noun}</span></p></div>
-<p class="reason">{esc(x["reason"])}</p><p><a class="btn sm" href="{href}">{button}<span class="vh">: {esc(x["disease"])} at {esc(x["unit"])}</span></a></p></article>""")
+                cards.append(signal_card(x, counts, href))
             signals = f'<div class="cards">{"".join(cards)}</div>'
             looked = len(s.signals) - new
             progress = f'<span class="progress">{looked} of {len(s.signals)} looked at</span>'
@@ -482,7 +497,8 @@ class App:
 <tbody><tr><td>Chanda Clinic</td><td>Malaria</td><td>2026W48</td><td>41</td></tr><tr><td>Chanda Clinic</td><td>Measles</td><td>2026W48</td><td>0</td></tr>
 <tr><td>Mwila Health Post</td><td>Malaria</td><td>2026W48</td><td>17</td></tr></tbody></table></div>
 <p class="small">Columns can be in any order. These names also work: facility, organisation unit; data element; period, date; value, count.
-A week can be written 2026W48, 2026-W48 or as any date in that week, such as 2026-11-23.</p></div></section>{history}"""
+A week can be written 2026W48, 2026-W48 or as any date in that week, such as 2026-11-23.</p>
+<p class="small"><a href="/example.csv">Download an example file</a>. Its counts are made up: use it to try this screen, or to copy the layout.</p></div></section>{history}"""
         return self.page("Add reports", body, "add")
 
     def _steps(self, now: int) -> str:
@@ -618,3 +634,28 @@ A week in which the unit sent nothing at all is never read as zero.</p></div>
             w.writerow([weeks.code(week), safe(x["unit"]), safe(x["disease"]), x["observed"], "" if x["expected"] is None else round(x["expected"], 1),
                         "" if x["threshold"] is None else x["threshold"], x["rule"], STATE_LABEL[x["state"]], x["reason"]])
         return ("csv", f"episphere-signals-{weeks.code(week)}.csv", out.getvalue())
+
+    def example_csv(self, query, form):
+        """A made-up file in the right shape, to try the Add reports screen with or to copy the layout from."""
+        from . import demo
+        out = io.StringIO()
+        w = csv.writer(out)
+        w.writerow(["unit", "disease", "week", "cases"])
+        for unit, disease, week, cases in demo.build():
+            w.writerow([unit, disease, weeks.code(week), cases])
+        return ("csv", "episphere-example.csv", out.getvalue())
+
+
+def ask(app: App, method: str, url: str, body: bytes = b"", kind: str = "") -> Tuple[int, Dict[str, str], bytes]:
+    """Put one request to the application without a network: what a browser would send, and what it would get back."""
+    from urllib.parse import urlsplit
+    parts = urlsplit(url)
+    environ = {"REQUEST_METHOD": method, "PATH_INFO": parts.path, "QUERY_STRING": parts.query, "CONTENT_TYPE": kind,
+               "CONTENT_LENGTH": str(len(body)), "wsgi.input": io.BytesIO(body), "HTTP_HOST": "localhost"}
+    seen: Dict[str, object] = {}
+
+    def start(status, headers):
+        seen["status"], seen["headers"] = int(status[:3]), dict(headers)
+
+    out = b"".join(app(environ, start))
+    return seen["status"], seen["headers"], out

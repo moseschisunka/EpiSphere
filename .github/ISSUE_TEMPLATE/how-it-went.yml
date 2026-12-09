@@ -1,0 +1,39 @@
+name: Tell us how it went
+description: You tried EpiSphere on your own weekly counts. Tell us whether it worked and what to improve.
+title: "How it went: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Issues here are public, so tell us in words and **do not include patient details, names of patients or your data file**.
+        If you would rather not post in public, use the form on the task force's website instead:
+        https://moseschisunka.github.io/Africa-Public-Health-Task-Force/software/#feedback
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you run it?
+      options:
+        - In my browser
+        - On my own computer
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Roughly how much did you give it?
+      description: For example, 24 health units, 8 diseases, 3 years of weekly counts.
+  - type: textarea
+    id: matched
+    attributes:
+      label: Did the signals match what you already knew about those weeks?
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What did it miss, and what did it flag that turned out to be nothing?
+  - type: textarea
+    id: change
+    attributes:
+      label: What was hard, and what would you change?

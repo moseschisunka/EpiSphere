@@ -1,26 +1,35 @@
-"""The online demonstration: EpiSphere's screens saved as plain web pages.
+"""EpiSphere's website, written as plain files for a host that only serves files.
 
-A web host such as GitHub Pages can only serve files. It cannot run EpiSphere,
-so it cannot save reports. What it can show is the demonstration: the same
-screens, on made-up data, with nothing that can be changed.
+It has three parts:
 
-Only the made-up demonstration can be written this way. There is no option to
-write a district's own reports to a public website, on purpose.
+  index.html   the front page: who EpiSphere is for, and why
+  demo/        the demonstration: the real screens on made-up data, with nothing that can be changed
+  try/         EpiSphere running inside the visitor's own browser, on their own reports
+
+A host such as GitHub Pages cannot run EpiSphere, so it never receives anyone's
+reports. In `try/` the program runs in the visitor's browser and the reports
+stay on their computer. Only the made-up demonstration is ever written into
+these files: there is no option to publish a district's own reports, on purpose.
 """
 from __future__ import annotations
 
-import io
 import posixpath
 import re
+import zipfile
+import io
 from html import escape, unescape
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, urlsplit
 
-from . import demo, weeks
+from . import demo, landing, weeks
 from .store import Store
-from .web import STATIC, App
+from .web import SOURCE, STATIC, App, ask
 
+RUNTIME = "314.0.8"   # the version of Pyodide (Python for the browser) that try/ was tested with
+RUNTIME_FILES = ("pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json")
+DEMO = "demo/"        # where the demonstration sits inside the site
+PAGES = {"/-/": "index.html", "/-/try/": "try/index.html"}   # pages of the site that are not screens of the program
 FORM_ONLY = {"/series/action", "/add/apply", "/add/discard"}   # addresses that only receive forms
 LINK = re.compile(r'\b(href|src|action|data-href)="(/[^"]*)"')
 
@@ -37,16 +46,8 @@ class Site:
 
     # ---------------------------------------------------------------- pages
     def get(self, url: str) -> Tuple[int, str, bytes]:
-        parts = urlsplit(url)
-        environ = {"REQUEST_METHOD": "GET", "PATH_INFO": parts.path, "QUERY_STRING": parts.query, "CONTENT_TYPE": "",
-                   "CONTENT_LENGTH": "0", "wsgi.input": io.BytesIO(b""), "HTTP_HOST": "localhost"}
-        seen: Dict[str, object] = {}
-
-        def start(status, headers):
-            seen["status"], seen["type"] = int(status[:3]), dict(headers).get("Content-Type", "")
-
-        body = b"".join(self.app(environ, start))
-        return seen["status"], str(seen["type"]), body
+        status, headers, body = ask(self.app, "GET", url)
+        return status, headers.get("Content-Type", ""), body
 
     def place(self, url: str) -> Optional[Tuple[str, str]]:
         """Where an address of the running program lives in the saved site: (address to fetch, file to write)."""
@@ -56,8 +57,10 @@ class Site:
             return None
         if path.startswith("/static/"):
             return path, path[1:]
+        if path == "/example.csv":
+            return path, DEMO + "example.csv"
         if path in ("/add", "/settings", "/how"):
-            return path, f"{path[1:]}/index.html"
+            return path, f"{DEMO}{path[1:]}/index.html"
         try:
             week = max(self.first, min(weeks.parse(query["week"]), self.last)) if "week" in query else self.last
         except ValueError:
@@ -65,14 +68,14 @@ class Site:
         code = weeks.code(week)
         newest = week == self.last
         if path == "/":
-            return f"/?week={code}", "index.html" if newest else f"week/{code}/index.html"
+            return f"/?week={code}", DEMO + ("index.html" if newest else f"week/{code}/index.html")
         if path == "/units":
-            return f"/units?week={code}", "units/index.html" if newest else f"week/{code}/units/index.html"
+            return f"/units?week={code}", DEMO + ("units/index.html" if newest else f"week/{code}/units/index.html")
         if path == "/signals.csv":
-            return f"/signals.csv?week={code}", f"week/{code}/signals.csv"
+            return f"/signals.csv?week={code}", f"{DEMO}week/{code}/signals.csv"
         if path == "/series" and query.get("unit", "").isdigit() and query.get("disease", "").isdigit():
             unit, disease = int(query["unit"]), int(query["disease"])
-            return f"/series?unit={unit}&disease={disease}&week={code}", f"week/{code}/unit-{unit}-disease-{disease}/index.html"
+            return f"/series?unit={unit}&disease={disease}&week={code}", f"{DEMO}week/{code}/unit-{unit}-disease-{disease}/index.html"
         return None
 
     @staticmethod
@@ -91,6 +94,8 @@ class Site:
         def swap(match):
             attr, raw = match.group(1), unescape(match.group(2))
             address, _, fragment = raw.partition("#")
+            if address in PAGES:
+                return f'{attr}="{escape(self.link(PAGES[address], here, base))}{"#" + fragment if fragment else ""}"'
             found = None if attr == "action" else self.place(address)   # there is no program behind the pages to receive a form
             if found is None:
                 return f'{attr}="#"'
@@ -102,8 +107,21 @@ class Site:
         return LINK.sub(swap, html)
 
     # ---------------------------------------------------------------- build
-    def build(self, out: Path, base: Optional[str] = None) -> int:
-        """Write the whole site into `out`. Returns the number of files written."""
+    def package(self) -> bytes:
+        """EpiSphere itself as one file, for the browser to load."""
+        root, held = Path(__file__).parent, io.BytesIO()
+        with zipfile.ZipFile(held, "w", zipfile.ZIP_DEFLATED) as z:
+            for file in sorted(root.rglob("*")):
+                if file.is_file() and file.suffix in (".py", ".json", ".css", ".js") and "__pycache__" not in file.parts:
+                    z.writestr(zipfile.ZipInfo(f"episphere/{file.relative_to(root).as_posix()}"), file.read_bytes(), zipfile.ZIP_DEFLATED)
+        return held.getvalue()
+
+    def build(self, out: Path, base: Optional[str] = None, runtime: Optional[Path] = None) -> int:
+        """Write the whole site into `out`. Returns the number of files written.
+
+        `runtime` is a folder holding Pyodide's files. Given one, the site carries its own copy
+        and asks no other website for anything; without one, try/ fetches Pyodide from a public CDN.
+        """
         out = Path(out)
         queue, done = ["/"], {}
         while queue:
@@ -118,10 +136,25 @@ class Site:
             if kind.startswith("text/html"):
                 body = self.rewrite(body.decode("utf-8"), file, queue).encode("utf-8")
             done[file] = body
-        for name in ("style.css", "app.js"):
+        for name in ("style.css", "app.js", "browser.js"):
             done[f"static/{name}"] = (STATIC / name).read_bytes()
-        missing = self.app.page("Page not found", '<h1>Page not found</h1><p>There is nothing at this address. <a href="/">Go to this week</a>.</p>')
-        done["404.html"] = self.rewrite(missing, "404.html", [], base if base is not None else "/").encode("utf-8")
+
+        # The front page shows the newest week that has signals, so its pictures are never empty.
+        from . import review
+        week = next((w for w in range(self.last, self.first - 1, -1) if review.summary(self.store, w).signals), self.last)
+        front = landing.page(self.store, week, lambda url: self.link(self.place(url)[1], "index.html"))
+        done["index.html"] = front.encode("utf-8")
+
+        if runtime is not None:
+            for name in RUNTIME_FILES:
+                done[f"runtime/{name}"] = (Path(runtime) / name).read_bytes()
+        where = "../runtime/" if runtime is not None else f"https://cdn.jsdelivr.net/npm/pyodide@{RUNTIME}/"
+        done["try/index.html"] = landing.try_page(SOURCE, where).encode("utf-8")
+        done["try/episphere.zip"] = self.package()
+
+        missing = self.app.page("Page not found", '<h1>Page not found</h1><p>There is nothing at this address. <a href="/">Go to the demonstration</a>.</p>')
+        missing = self.rewrite(missing, "404.html", [], base if base is not None else "/")
+        done["404.html"] = missing.encode("utf-8")
         done[".nojekyll"] = b""
         for file, body in done.items():
             target = out / file

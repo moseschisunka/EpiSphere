@@ -1,6 +1,7 @@
-name: Online demonstration
+name: Website
 
-# Publishes the click-through demonstration to GitHub Pages. It is made-up data only:
+# Publishes EpiSphere's website to GitHub Pages: the front page, the demonstration and the copy
+# that runs in a visitor's browser. Only made-up data is ever published:
 # there is no way to publish a district's own reports from here.
 on:
   push:
@@ -42,9 +43,16 @@ jobs:
       - id: pages
         if: steps.check.outputs.on == 'true'
         uses: actions/configure-pages@v5
-      - name: Write the demonstration as plain pages
+      - name: Fetch Python for the browser, so the site asks no other website for anything
         if: steps.check.outputs.on == 'true'
-        run: python -m episphere demo-site --out _site --base "${{ steps.pages.outputs.base_path }}/"
+        run: |
+          version=$(python -c "from episphere.site import RUNTIME; print(RUNTIME)")
+          npm pack "pyodide@$version" --silent
+          mkdir runtime
+          tar -xzf pyodide-*.tgz -C runtime --strip-components=1
+      - name: Write the website as plain files
+        if: steps.check.outputs.on == 'true'
+        run: python -m episphere demo-site --out _site --base "${{ steps.pages.outputs.base_path }}/" --runtime runtime
       - if: steps.check.outputs.on == 'true'
         uses: actions/upload-pages-artifact@v3
         with:

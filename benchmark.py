@@ -140,8 +140,7 @@ def record(results, units: int) -> dict:
         "methods": methods,
         "note": (f"Measured on simulated reports, not real ones: {units} made-up health units for each of four disease patterns, five years of history "
                  f"and two test years holding two outbreaks of known date and size, with about 8% of weekly reports missing. "
-                 f"The earlier engine was measured on {OLD_ENGINE['units']} units per pattern before it was removed. "
-                 f"A test on real historical reports is the next step and has not been done yet."),
+                 f"The earlier engine was measured on {OLD_ENGINE['units']} units per pattern before it was removed."),
     }
 
 

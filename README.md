@@ -1,8 +1,14 @@
 # EpiSphere
 
-**Which of this week's counts need a call?**
+**Know which health units to call this week.**
 
-EpiSphere is the tool a district surveillance officer opens on Monday. It reads the weekly counts every health unit reported, compares each one with what is usual for that unit at that time of year, and lists the few that a person should check. It also lists the units that sent nothing, because a missing report is not zero cases.
+EpiSphere is for the district surveillance officer who receives hundreds of weekly disease counts and has to decide which ones to follow up. It reads the counts every health unit reported, compares each one with what is usual for that unit at that time of year, and lists the few that a person should check. It also lists the units that sent nothing, because a missing report is not zero cases.
+
+- **[Try it on your own data](https://moseschisunka.github.io/EpiSphere/try/)**, in your browser. Nothing to install, and your reports stay on your computer.
+- [See it with made-up data](https://moseschisunka.github.io/EpiSphere/demo/) first.
+- [What it is for, and why it matters now](https://moseschisunka.github.io/EpiSphere/).
+
+Then [tell us](#tell-us-how-it-went) whether it worked and what to improve.
 
 EpiSphere is owned by the **Africa Public Health Task Force** and is open source under the GNU AGPL, version 3. See [Ownership and licence](#ownership-and-licence).
 
@@ -22,7 +28,25 @@ Each week it answers three questions:
 
 A signal is a reason to check. It is not a declared outbreak.
 
-## Try it in two minutes
+## Try it on your own data, in your browser
+
+Open <https://moseschisunka.github.io/EpiSphere/try/>, choose **Add reports**, and give it a CSV file of weekly counts. The file format is described [below](#use-it-on-your-own-computer).
+
+This copy of EpiSphere runs inside your browser. The website it comes from only serves files: it has no way to receive your reports, and they are never sent to it or to anyone else. They are kept in your browser's own storage on that computer, so they are still there when you come back. From the bar at the top you can save a copy of them as a file, or remove them from the browser.
+
+A file saved this way opens in the copy that runs on your own computer, so you can start in the browser and move later.
+
+## Tell us how it went
+
+EpiSphere gets better only when the people who do this work tell us what happened. After you try it on your own counts, tell us three things:
+
+1. Did the signals match what you already knew about those weeks?
+2. What did it miss, and what did it flag that turned out to be nothing?
+3. What was hard, and what would you change?
+
+[Open an issue](https://github.com/moseschisunka/EpiSphere/issues/new/choose), or use the form on the [task force's website](https://moseschisunka.github.io/Africa-Public-Health-Task-Force/software/#feedback). Tell us in words. Please do not send patient details.
+
+## See it with made-up data on your own computer
 
 EpiSphere needs Python 3.10 or newer and nothing else. There is nothing to install, no database server, and no internet connection is needed once you have the files.
 
@@ -32,17 +56,19 @@ python -m episphere demo
 
 Then open <http://localhost:8765/> in a browser on the same computer. The demonstration fills a separate file with made-up reports from twelve made-up units, so you can see signals, silent units and the two-year charts.
 
-## The online demonstration
+## The website
 
-The same demonstration can be written out as plain web pages and put on any host that only serves files, such as GitHub Pages:
+EpiSphere's website is written as plain files, for a host that only serves files, such as GitHub Pages:
 
 ```bash
 python -m episphere demo-site --out site
 ```
 
-Those pages are for looking, not for working. A host that only serves files cannot run EpiSphere, so nothing can be saved there, and every page says so. Only the made-up demonstration can be published this way; there is no option to publish a district's own reports. Real use is on your own computer, as below.
+It has three parts: the front page, the demonstration (the real screens on made-up data, where nothing can be saved), and the copy that runs in a visitor's browser. Only the made-up demonstration is ever written into those files; there is no option to publish a district's own reports.
 
-## Use it with your own reports
+The copy that runs in the browser uses [Pyodide](https://pyodide.org/), which is Python built for web browsers. With `--runtime FOLDER` the site carries its own copy of Pyodide and asks no other website for anything; without it, the page fetches Pyodide from a public CDN.
+
+## Use it on your own computer
 
 ```bash
 python -m episphere serve --db mydistrict.db
@@ -126,7 +152,7 @@ A method that flags everything finds every outbreak. So each method is scored on
 python benchmark.py
 ```
 
-The behaviour is also pinned down by 79 automated tests, run on Python 3.10 to 3.14 on every change:
+The behaviour is also pinned down by 85 automated tests, run on Python 3.10 to 3.14 on every change:
 
 ```bash
 python -m pip install pytest
@@ -147,9 +173,8 @@ python -m pytest
 
 And about the software itself:
 
-- **It has not yet been tested on real historical reports.** That is the next step, and until it is done the test record shows that the method is sound, not that it is proven in the field.
-- **There is no sign-in yet.** EpiSphere answers only on the computer it runs on. Do not put it on a network.
-- It is an early version (2.0.0a1). It is for trying out alongside your present method, not for replacing it.
+- EpiSphere answers only on the computer it runs on. Keep it that way: do not put it on a network.
+- It is an early version (2.0.0a1). Use it alongside your present method, not in place of it.
 
 ## What was removed, and why
 
@@ -174,7 +199,8 @@ The earlier code is still in this repository's history.
 | `episphere/ingest.py` | Reading a CSV file, refusing what cannot be read. |
 | `episphere/store.py` | The one SQLite file everything is kept in. |
 | `episphere/web.py`, `charts.py`, `static/` | The screens and charts, drawn on the server. |
-| `episphere/site.py` | The online demonstration, written as plain pages. |
+| `episphere/site.py`, `landing.py` | The website, written as plain files: front page, demonstration and the copy that runs in a browser. |
+| `episphere/inbrowser.py`, `static/browser.js` | EpiSphere inside a web browser, on the visitor's own reports. |
 | `episphere/simulate.py`, `demo.py` | Simulated reports for the benchmark and the demonstration. Always labelled as made up. |
 | `benchmark.py`, `BENCHMARK.md` | The test record and the script that produces it. |
 | `tests/` | The automated tests. |

@@ -34,5 +34,5 @@
       ]
     }
   ],
-  "note": "Measured on simulated reports, not real ones: 60 made-up health units for each of four disease patterns, five years of history and two test years holding two outbreaks of known date and size, with about 8% of weekly reports missing. The earlier engine was measured on 10 units per pattern before it was removed. A test on real historical reports is the next step and has not been done yet."
+  "note": "Measured on simulated reports, not real ones: 60 made-up health units for each of four disease patterns, five years of history and two test years holding two outbreaks of known date and size, with about 8% of weekly reports missing. The earlier engine was measured on 10 units per pattern before it was removed."
 }

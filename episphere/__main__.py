@@ -66,9 +66,10 @@ def cmd_demo_site(args) -> int:
     base = args.base
     if base is not None:
         base = "/" + base.strip("/") + "/" if base.strip("/") else "/"
-    count = Site(weeks_shown=args.weeks).build(Path(args.out), base)
-    print(f"Wrote the online demonstration to {Path(args.out).resolve()}: {count:,} files, all of it made-up data.")
-    print("It can be put on any web host that serves files. Nothing in it can be changed by a visitor.")
+    count = Site(weeks_shown=args.weeks).build(Path(args.out), base, Path(args.runtime) if args.runtime else None)
+    print(f"Wrote EpiSphere's website to {Path(args.out).resolve()}: {count:,} files.")
+    print("It holds the front page, the demonstration (made-up data only) and the copy that runs in a visitor's browser.")
+    print("It can be put on any web host that serves files. No visitor's reports ever reach that host.")
     return 0
 
 
@@ -137,7 +138,8 @@ def main(argv=None) -> int:
     common(p, "episphere-demo.db"); network(p)
     p.add_argument("--no-serve", action="store_true", help="write the file and stop")
     p.set_defaults(run=cmd_demo)
-    p = sub.add_parser("demo-site", help="write the demonstration as plain web pages, for a web host that only serves files")
+    p = sub.add_parser("demo-site", help="write EpiSphere's website (front page, demonstration, in-browser copy) for a web host that only serves files")
+    p.add_argument("--runtime", help="a folder holding Pyodide's files, so the site carries its own copy instead of fetching it from a CDN")
     p.add_argument("--out", default="site", help="the folder to write into (default: site)")
     p.add_argument("--weeks", type=int, default=8, help="how many of the newest weeks to include (default: 8)")
     p.add_argument("--base", help="the address the site will sit under, for example /EpiSphere/; only its 'page not found' page needs it")
