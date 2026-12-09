@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
+AMENDMENT = {"T6": "amendment 1", "T7": "amendment 2"}
 
 
 def pct(x):
@@ -30,13 +31,17 @@ def ci(r):
 
 
 def sentence(r):
-    return (f"{r['condition']}: EpiSphere found {pct(r['ours_found'])} and {r['comparator']} {pct(r['comparator_found'])} "
+    return (f"{r['condition']}: {r.get('ours', 'EpiSphere').replace(', catch-up rule off', ' with the catch-up rule off')} found {pct(r['ours_found'])} and {r['comparator']} {pct(r['comparator_found'])} "
             f"of {r['outbreaks']:,} outbreaks (difference {pts(r['difference'])} points, 95% CI {ci(r)}; "
             f"Holm-corrected McNemar p = {r['p_holm']:.2g}; verdict: {r['verdict']}"
             f"{'' if r['as_hoped'] else ', not the verdict the protocol hoped for'}).")
 
 
-def evidence(res) -> dict:
+def short(r) -> str:
+    return f"{r['verdict']} against {r['comparator'].split(' (')[0]}, {r['condition'].split(', ')[-1]}"
+
+
+def evidence(res, every=()) -> dict:
     """Headline figures for the websites. Where a comparison ran under several conditions, the one with the
     smallest advantage for EpiSphere is shown, so that the headline is never the best case."""
     def pick(rows):
@@ -55,22 +60,29 @@ def evidence(res) -> dict:
     if t4:
         head.append({"figure": f"{t4['ours_found']:.0%} vs {t4['comparator_found']:.0%}",
                      "label": f"of outbreaks found at health units with one year of reports, borrowing the district's season or not. Verdict: {t4['verdict']}."})
-    none = [r for r in res if r["trial"] == "T3" and "no late" in r["condition"]]
-    best = [r for r in none if r["comparator"].startswith(("Improved Farrington", "Seasonal regression"))]
-    verdicts = sorted({r["verdict"] for r in best})
+    none = [r for r in res if r["trial"] == "T3" and "no late" in r["condition"] and r["comparator"].startswith(("Improved Farrington", "Seasonal regression"))]
+    behind = [r for r in none if r["verdict"] in ("Worse", "Inconclusive")]
+    note = (f"When no report was late, EpiSphere with its catch-up rule on was behind or could not be separated from the best methods in "
+            f"{len(behind)} of {len(none)} comparisons" + (f" ({'; '.join(short(r) for r in behind)})" if behind else "") + ".")
     reps = max((r["replications"] for r in res if r["trial"] in ("T1", "T3", "T4")), default=0)
+    t7 = [r for r in every if r["trial"] == "T7"]
+    if t7:
+        good = [r for r in t7 if r["verdict"] in ("As good", "Better")]
+        note += (f" Set as its own model checks advise, with the rule off, it was as good as or better than them in {len(good)} of {len(t7)}"
+                 f" (trial T7, added before it ran).")
     return {"headline": head,
             "intro": (f"Each change was tested against the method it improves on, and EpiSphere against the methods health agencies use, in trials whose rules were written "
                       f"before they ran: {reps} independent repeats, every method held to the same number of false flags, both methods scored on the same outbreaks."),
-            "note": (f"When no report is late, EpiSphere's verdict against improved Farrington and seasonal regression was: {', '.join(verdicts)}. "
-                     "The gains come from reading late reports and new units correctly. Simulated reports only."),
+            "note": note + " The gains come from reading late reports and new units correctly. Simulated reports only.",
             "trials": len(res), "as_hoped": sum(r["as_hoped"] for r in res)}
 
 
 def main() -> None:
     data = json.loads((HERE / "results" / "trials.json").read_text())
-    res, prov = data["results"], data["provenance"]
-    by = lambda tid: [r for r in res if r["trial"] == tid]  # noqa: E731
+    every, prov = data["results"], data["provenance"]
+    amended = set(prov.get("amendments", {}))
+    res = [r for r in every if r["trial"] not in amended]          # the main protocol, T1-T5
+    by = lambda tid: [r for r in every if r["trial"] == tid]  # noqa: E731
     met = sum(r["as_hoped"] for r in res)
     t3 = by("T3")
     t3_late = [r for r in t3 if "half" in r["condition"]]
@@ -83,17 +95,25 @@ def main() -> None:
     worse = [r for r in res if r["verdict"] in ("Worse", "Inconclusive")]
     best_ours = max((r["ours_found"] for r in t3_late), default=0)
 
-    results_text = []
+    results_text, section = [], 0
     for tid, title in (("T1", "The catch-up rule"), ("T2", "Leaving catch-up reports out of the baseline"), ("T3", "Comparison with established methods"),
-                       ("T4", "Units with little history"), ("T5", "Machine learning")):
+                       ("T4", "Units with little history"), ("T5", "Machine learning"),
+                       ("T6", "Amendment 1: a floor on what counts as a past outbreak"), ("T7", "Amendment 2: EpiSphere set as its model checks advise")):
         rows = by(tid)
         if not rows:
             continue
-        results_text.append(f"### 3.{len(results_text) + 1} {title} ({tid})\n")
+        section += 1
+        results_text.append(f"### 3.{section} {title} ({tid})\n")
         results_text += [f"- {sentence(r)}" for r in rows]
-        if tid == "T2" and rows and "nominal" in rows[0]:
+        if rows and "nominal" in rows[0]:
             results_text.append("- Share of ordinary weeks above the single-week line at the stated 1% setting: " +
-                                "; ".join(f"{r['condition']}: {r['nominal'][0]:.2%} with the change, {r['nominal'][1]:.2%} without" for r in rows) + ".")
+                                "; ".join(f"{r['condition']}: {r['nominal'][0]:.2%} with the change, {r['nominal'][1]:.2%} without"
+                                          + (f" (rarest pattern {r['nominal_rarest'][0]:.2%} and {r['nominal_rarest'][1]:.2%})" if r.get("nominal_rarest") else "")
+                                          for r in rows) + ".")
+        if tid in amended:
+            a = prov["amendments"][tid]
+            results_text.append(f"- {tid} is {AMENDMENT.get(tid, 'an amendment')} to the protocol, written before it ran; "
+                                f"Holm correction within the amendment only. Produced from commit {a['commit'][:12]}; checksum {a['sha256']}.")
         results_text.append("")
 
     paper = f"""# Detecting disease outbreaks in district surveillance reports with late and missing weeks: a robust seasonal method and its evaluation by simulation
@@ -108,7 +128,7 @@ def main() -> None:
 
 **Methods.** We describe EpiSphere, an open-source method that compares each weekly count with a robust negative-binomial baseline from the same weeks of earlier years, adds a two-weeks-running rule, compares a report that follows silent weeks with all of those weeks together (catch-up rule), and lets a facility with little history borrow the district's season. We evaluated it in a pre-registered simulation study (ADEMP) with {len(res)} pre-specified comparisons, each replicated with fresh seeds, all methods held to 0.6 false flags per unit per year, and paired exact McNemar tests with Holm correction.
 
-**Results.** {met} of {len(res)} comparisons came out as the protocol hoped. {"With half of missed weeks' cases arriving late, EpiSphere found " + ", ".join(f"{pct(r['ours_found'])} of outbreaks against {pct(r['comparator_found'])} for {r['comparator']}" for r in t3_late[:2] if r['condition'] == t3_late[0]['condition']) + "." if t3_late else ""} {"Borrowing the district's season raised detection in facilities with one year of history from " + pct(t4[0]['comparator_found']) + " to " + pct(t4[0]['ours_found']) + "." if t4 else ""} {"No machine-learning comparator was better than EpiSphere." if t5 and all(r['verdict'] != 'Worse' for r in t5) else ""}
+**Results.** {met} of {len(res)} comparisons came out as the protocol hoped. {f"With half of missed weeks' cases arriving late ({t3_late[0]['condition'].split(', ')[-1]}), EpiSphere found {pct(t3_late[0]['ours_found'])} of outbreaks, against " + " and ".join(f"{pct(r['comparator_found'])} for {r['comparator'].split(' (')[0].lower().replace('farrington', 'Farrington')}" for r in t3_late[:2] if r['condition'] == t3_late[0]['condition']) + "." if t3_late else ""} {"Borrowing the district's season raised detection in facilities with one year of history from " + pct(t4[0]['comparator_found']) + " to " + pct(t4[0]['ours_found']) + "." if t4 else ""} {"No machine-learning comparator was better than EpiSphere." if t5 and all(r['verdict'] != 'Worse' for r in t5) else ""} {evidence(res, every)["note"].replace(" The gains come from reading late reports and new units correctly. Simulated reports only.", "") if by("T7") else ""}
 
 **Conclusions.** On simulated reports, modelling late cases and borrowing the district's season gave measurable gains at an equal false-flag budget. Evaluation on real surveillance data with partners is under way.
 
@@ -128,7 +148,7 @@ The full specification, with equations, is in METHODS.md, sections 3.1–3.8, an
 
 ### 2.2 Design of the simulation study (ADEMP)
 
-**Aims.** The hypotheses of trials T1–T5 in the protocol (`research/TRIALS.md`).
+**Aims.** The hypotheses of trials T1–T5 in the protocol (`research/TRIALS.md`), and of two amendments written before they ran: T6, a candidate fix for rare diseases found by the model checks, and T7, EpiSphere set as its model checks advise where T3 went against it.
 
 **Data-generating mechanisms.** Weekly counts for seven years per unit (five of history, two of test), for four disease patterns from about 0.4 to 60 cases a week, with a yearly season, a yearly drift of up to ±8%, negative-binomial overdispersion, an old outbreak in the history, 3–15% missing weeks, and a share (0–100%) of missed weeks' cases added to the next report. Two outbreaks were planted in each unit's test years, lasting 4–8 weeks, with peak excess of 2, 4 or 8 usual standard deviations (`episphere/simulate.py`). For T4, districts of 12 units with a shared season and different sizes, four of which started reporting one year before the test years.
 
@@ -140,7 +160,7 @@ The full specification, with equations, is in METHODS.md, sections 3.1–3.8, an
 
 ### 2.3 Statistical analysis
 
-Paired comparisons used the exact McNemar test on outbreaks found by one method only (McNemar, 1947), pooled over replications, with Holm correction over all {len(res)} comparisons (Holm, 1979). The 95% confidence interval for the difference used the t distribution across replications. Verdicts (Better, As good with a −3-point non-inferiority margin, Worse, Inconclusive) followed rules fixed in the protocol.
+Paired comparisons used the exact McNemar test on outbreaks found by one method only (McNemar, 1947), pooled over replications, with Holm correction within each family of comparisons (Holm, 1979): the {len(res)} comparisons of the main protocol, and each amendment on its own. The 95% confidence interval for the difference used the t distribution across replications. Verdicts (Better, As good with a −3-point non-inferiority margin, Worse, Inconclusive) followed rules fixed in the protocol.
 
 ### 2.4 Assumption checks
 
@@ -193,7 +213,7 @@ Evaluation on real district reports with known outbreaks, with partners, under a
 
 See METHODS.md, section 10, and research/TRIALS.md.
 """
-    (HERE.parent / "episphere" / "evidence.json").write_text(json.dumps(evidence(res), indent=1), encoding="utf-8")
+    (HERE.parent / "episphere" / "evidence.json").write_text(json.dumps(evidence(res, every), indent=1), encoding="utf-8")
     out = HERE / "paper"
     out.mkdir(exist_ok=True)
     (out / "PAPER.md").write_text(paper, encoding="utf-8")

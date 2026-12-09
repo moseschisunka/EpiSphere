@@ -152,6 +152,8 @@ A method that flags everything finds every outbreak. So each method is scored on
 
 **These figures come from simulated reports, not real ones.** The full tables, and how to read them, are in [BENCHMARK.md](BENCHMARK.md).
 
+**Against the methods health agencies use.** In trials whose rules were written before they ran (10 repeats, every method held to the same number of false flags), EpiSphere found more outbreaks than improved Farrington, seasonal regression, Farrington (1996) and EARS C2 in all 8 comparisons where missed weeks' cases arrive late, and more than three machine-learning models. With complete, on-time reports it was as good as the best of them, not better, once its catch-up rule was switched off as its model checks advise; with the rule left on and 15% of weeks missing, it was 3.3 points behind seasonal regression. Summary: [METHODS.md, section 7.1](METHODS.md#71-what-the-confirmatory-trials-found).
+
 **Status: on trial.** EpiSphere's method is being tested with partners on real reports. Until a body outside the Africa Public Health Task Force confirms the results, treat them as promising, not proven.
 
 - [METHODS.md](METHODS.md): the method step by step, with equations; the published model each part comes from and what we changed; every assumption and the statistical test for it; methods we tested and did not adopt, machine learning included.

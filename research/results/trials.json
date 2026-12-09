@@ -1,0 +1,1770 @@
+{
+ "provenance": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "sklearn": "1.9.1",
+  "commit": "f6d03963dfddadff02977d5e394d88ab30c9b3ce",
+  "uncommitted_changes": true,
+  "seed": 1000000,
+  "units_per_pattern": 25,
+  "sha256": "66d83e4f0df34e722ef85da282e56a6434765b042806f208d5112e0f565e06da",
+  "amendments": {
+   "T6": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "commit": "1048213df604c39deb278370a386d7565ce157a3",
+    "uncommitted_changes": true,
+    "seed": 1000000,
+    "units_per_pattern": 25,
+    "sha256": "ad9c484135b6d8e626c6dfaeab1e93654582f7d8b3bd9bd20a1eccacbe4cc677"
+   },
+   "T7": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "commit": "ef5ca178f4bee52aa1077e27f40d1a39827e2351",
+    "uncommitted_changes": true,
+    "seed": 1000000,
+    "units_per_pattern": 25,
+    "sha256": "77220aba6c8dbc311ce87e7d738afb379973a60127dba11fa9904a8de21c93fa"
+   }
+  }
+ },
+ "results": [
+  {
+   "trial": "T1",
+   "condition": "0% of missed weeks' cases carried",
+   "ours": "EpiSphere",
+   "comparator": "EpiSphere without the catch-up rule",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8495000000000001,
+   "ours_mcse": 0.005294126724756202,
+   "comparator_found": 0.867,
+   "comparator_mcse": 0.005637178175095925,
+   "difference": -0.017500000000000016,
+   "ci": [
+    -0.02315500000000002,
+    -0.011845000000000012
+   ],
+   "only_ours": 14,
+   "only_comparator": 49,
+   "p": 1.112302300044902e-05,
+   "ahead": 0.0,
+   "ours_by_rep": [
+    0.87,
+    0.845,
+    0.86,
+    0.835,
+    0.82,
+    0.865,
+    0.85,
+    0.83,
+    0.865,
+    0.855
+   ],
+   "comparator_by_rep": [
+    0.875,
+    0.865,
+    0.88,
+    0.855,
+    0.84,
+    0.895,
+    0.855,
+    0.845,
+    0.88,
+    0.88
+   ],
+   "false_flags": [
+    0.6165161354943189,
+    0.6123677380628127
+   ],
+   "hypothesis": "As good",
+   "p_holm": 7.786116100314314e-05,
+   "verdict": "As good",
+   "as_hoped": true
+  },
+  {
+   "trial": "T1",
+   "condition": "25% of missed weeks' cases carried",
+   "ours": "EpiSphere",
+   "comparator": "EpiSphere without the catch-up rule",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8574999999999999,
+   "ours_mcse": 0.006112373606964088,
+   "comparator_found": 0.8275,
+   "comparator_mcse": 0.007861650943380495,
+   "difference": 0.029999999999999992,
+   "ci": [
+    0.019204362918289627,
+    0.040795637081710356
+   ],
+   "only_ours": 87,
+   "only_comparator": 27,
+   "p": 1.5261651463770278e-08,
+   "ahead": 0.9,
+   "ours_by_rep": [
+    0.88,
+    0.855,
+    0.87,
+    0.85,
+    0.825,
+    0.875,
+    0.865,
+    0.825,
+    0.87,
+    0.86
+   ],
+   "comparator_by_rep": [
+    0.845,
+    0.825,
+    0.85,
+    0.825,
+    0.785,
+    0.83,
+    0.81,
+    0.8,
+    0.87,
+    0.835
+   ],
+   "false_flags": [
+    0.6123712928456767,
+    0.5792009436406277
+   ],
+   "hypothesis": "Better",
+   "p_holm": 1.2209321171016222e-07,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T1",
+   "condition": "50% of missed weeks' cases carried",
+   "ours": "EpiSphere",
+   "comparator": "EpiSphere without the catch-up rule",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8684999999999998,
+   "ours_mcse": 0.007228416147400486,
+   "comparator_found": 0.7889999999999999,
+   "comparator_mcse": 0.0052068331172710975,
+   "difference": 0.07949999999999997,
+   "ci": [
+    0.06495248883829262,
+    0.09404751116170733
+   ],
+   "only_ours": 185,
+   "only_comparator": 26,
+   "p": 9.477349752472997e-31,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.885,
+    0.86,
+    0.89,
+    0.845,
+    0.855,
+    0.905,
+    0.87,
+    0.83,
+    0.885,
+    0.86
+   ],
+   "comparator_by_rep": [
+    0.79,
+    0.775,
+    0.83,
+    0.785,
+    0.78,
+    0.785,
+    0.795,
+    0.77,
+    0.785,
+    0.795
+   ],
+   "false_flags": [
+    0.6235997406037697,
+    0.5809561784868866
+   ],
+   "hypothesis": "Better",
+   "p_holm": 1.4216024628709496e-29,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T1",
+   "condition": "75% of missed weeks' cases carried",
+   "ours": "EpiSphere",
+   "comparator": "EpiSphere without the catch-up rule",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8755000000000001,
+   "ours_mcse": 0.007690181330039559,
+   "comparator_found": 0.766,
+   "comparator_mcse": 0.004396968652757643,
+   "difference": 0.10949999999999997,
+   "ci": [
+    0.0882772103388833,
+    0.13072278966111664
+   ],
+   "only_ours": 247,
+   "only_comparator": 28,
+   "p": 5.872122905843782e-45,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.89,
+    0.875,
+    0.9,
+    0.85,
+    0.855,
+    0.915,
+    0.865,
+    0.845,
+    0.9,
+    0.86
+   ],
+   "comparator_by_rep": [
+    0.765,
+    0.785,
+    0.765,
+    0.75,
+    0.77,
+    0.74,
+    0.78,
+    0.765,
+    0.78,
+    0.76
+   ],
+   "false_flags": [
+    0.6289342435440839,
+    0.5821324158835329
+   ],
+   "hypothesis": "Better",
+   "p_holm": 9.98260893993443e-44,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T1",
+   "condition": "100% of missed weeks' cases carried",
+   "ours": "EpiSphere",
+   "comparator": "EpiSphere without the catch-up rule",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8800000000000001,
+   "ours_mcse": 0.007149203529842412,
+   "comparator_found": 0.755,
+   "comparator_mcse": 0.005821416398857665,
+   "difference": 0.125,
+   "ci": [
+    0.10570290229075884,
+    0.14429709770924115
+   ],
+   "only_ours": 282,
+   "only_comparator": 32,
+   "p": 3.9891011000428624e-51,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.88,
+    0.875,
+    0.905,
+    0.865,
+    0.86,
+    0.925,
+    0.87,
+    0.86,
+    0.9,
+    0.86
+   ],
+   "comparator_by_rep": [
+    0.755,
+    0.75,
+    0.76,
+    0.76,
+    0.765,
+    0.74,
+    0.73,
+    0.76,
+    0.795,
+    0.735
+   ],
+   "false_flags": [
+    0.6259692134924698,
+    0.6022199240100642
+   ],
+   "hypothesis": "Better",
+   "p_holm": 7.180381980077152e-50,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T2",
+   "condition": "50% of missed weeks' cases carried",
+   "ours": "EpiSphere",
+   "comparator": "EpiSphere learning from every report",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8684999999999998,
+   "ours_mcse": 0.007228416147400486,
+   "comparator_found": 0.8634999999999999,
+   "comparator_mcse": 0.007854581111965459,
+   "difference": 0.0050000000000000044,
+   "ci": [
+    -0.005529036993001786,
+    0.015529036993001795
+   ],
+   "only_ours": 37,
+   "only_comparator": 27,
+   "p": 0.2604354765766535,
+   "ahead": 0.5,
+   "ours_by_rep": [
+    0.885,
+    0.86,
+    0.89,
+    0.845,
+    0.855,
+    0.905,
+    0.87,
+    0.83,
+    0.885,
+    0.86
+   ],
+   "comparator_by_rep": [
+    0.895,
+    0.83,
+    0.89,
+    0.85,
+    0.83,
+    0.89,
+    0.865,
+    0.84,
+    0.875,
+    0.87
+   ],
+   "false_flags": [
+    0.6235997406037697,
+    0.6064468178045251
+   ],
+   "hypothesis": "As good or Better",
+   "nominal": [
+    0.010639349873735094,
+    0.006501786894412621
+   ],
+   "p_holm": 0.520870953153307,
+   "verdict": "As good",
+   "as_hoped": true
+  },
+  {
+   "trial": "T2",
+   "condition": "100% of missed weeks' cases carried",
+   "ours": "EpiSphere",
+   "comparator": "EpiSphere learning from every report",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8800000000000001,
+   "ours_mcse": 0.007149203529842412,
+   "comparator_found": 0.8634999999999999,
+   "comparator_mcse": 0.007189884870041003,
+   "difference": 0.016500000000000015,
+   "ci": [
+    0.008061597959329037,
+    0.024938402040670993
+   ],
+   "only_ours": 61,
+   "only_comparator": 28,
+   "p": 0.0006102590502807981,
+   "ahead": 0.8,
+   "ours_by_rep": [
+    0.88,
+    0.875,
+    0.905,
+    0.865,
+    0.86,
+    0.925,
+    0.87,
+    0.86,
+    0.9,
+    0.86
+   ],
+   "comparator_by_rep": [
+    0.88,
+    0.865,
+    0.895,
+    0.835,
+    0.835,
+    0.895,
+    0.87,
+    0.845,
+    0.87,
+    0.845
+   ],
+   "false_flags": [
+    0.6259692134924698,
+    0.6265495170657339
+   ],
+   "hypothesis": "As good or Better",
+   "nominal": [
+    0.011287351968534831,
+    0.005490360225442423
+   ],
+   "p_holm": 0.0030512952514039904,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "no late reports, 3% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Improved Farrington (Noufaily et al., 2013)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.868,
+   "ours_mcse": 0.008373237791386986,
+   "comparator_found": 0.8484999999999999,
+   "comparator_mcse": 0.006542595475463512,
+   "difference": 0.019500000000000017,
+   "ci": [
+    0.0028563999987983382,
+    0.036143600001201696
+   ],
+   "only_ours": 115,
+   "only_comparator": 76,
+   "p": 0.00582337933645323,
+   "ahead": 0.8,
+   "ours_by_rep": [
+    0.88,
+    0.845,
+    0.89,
+    0.845,
+    0.835,
+    0.905,
+    0.85,
+    0.845,
+    0.9,
+    0.885
+   ],
+   "comparator_by_rep": [
+    0.89,
+    0.84,
+    0.87,
+    0.825,
+    0.85,
+    0.845,
+    0.83,
+    0.825,
+    0.85,
+    0.86
+   ],
+   "false_flags": [
+    0.6200476595054624,
+    0.614130535078693
+   ],
+   "hypothesis": "As good",
+   "p_holm": 0.02329351734581292,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "no late reports, 3% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Seasonal regression (Serfling type)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.868,
+   "ours_mcse": 0.008373237791386986,
+   "comparator_found": 0.8640000000000001,
+   "comparator_mcse": 0.005044248650140523,
+   "difference": 0.0040000000000000036,
+   "ci": [
+    -0.020304076283619597,
+    0.028304076283619604
+   ],
+   "only_ours": 107,
+   "only_comparator": 99,
+   "p": 0.6258605795002065,
+   "ahead": 0.5,
+   "ours_by_rep": [
+    0.88,
+    0.845,
+    0.89,
+    0.845,
+    0.835,
+    0.905,
+    0.85,
+    0.845,
+    0.9,
+    0.885
+   ],
+   "comparator_by_rep": [
+    0.86,
+    0.86,
+    0.86,
+    0.88,
+    0.87,
+    0.84,
+    0.86,
+    0.87,
+    0.895,
+    0.845
+   ],
+   "false_flags": [
+    0.6200476595054624,
+    0.5999320209217301
+   ],
+   "hypothesis": "As good",
+   "p_holm": 0.6258605795002065,
+   "verdict": "As good",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "no late reports, 3% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Farrington (1996)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.868,
+   "ours_mcse": 0.008373237791386986,
+   "comparator_found": 0.7615000000000001,
+   "comparator_mcse": 0.007959969290839709,
+   "difference": 0.1065,
+   "ci": [
+    0.08619442862168117,
+    0.12680557137831883
+   ],
+   "only_ours": 259,
+   "only_comparator": 46,
+   "p": 3.59014824784697e-37,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.88,
+    0.845,
+    0.89,
+    0.845,
+    0.835,
+    0.905,
+    0.85,
+    0.845,
+    0.9,
+    0.885
+   ],
+   "comparator_by_rep": [
+    0.79,
+    0.785,
+    0.77,
+    0.7,
+    0.755,
+    0.765,
+    0.755,
+    0.76,
+    0.78,
+    0.755
+   ],
+   "false_flags": [
+    0.6200476595054624,
+    0.6188641933210489
+   ],
+   "hypothesis": "Better",
+   "p_holm": 5.744237196555152e-36,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "no late reports, 3% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "EARS C2",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.868,
+   "ours_mcse": 0.008373237791386986,
+   "comparator_found": 0.613,
+   "comparator_mcse": 0.008602325267042634,
+   "difference": 0.255,
+   "ci": [
+    0.22834207434926715,
+    0.2816579256507329
+   ],
+   "only_ours": 564,
+   "only_comparator": 54,
+   "p": 4.1890399346092494e-108,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.88,
+    0.845,
+    0.89,
+    0.845,
+    0.835,
+    0.905,
+    0.85,
+    0.845,
+    0.9,
+    0.885
+   ],
+   "comparator_by_rep": [
+    0.65,
+    0.615,
+    0.6,
+    0.595,
+    0.625,
+    0.59,
+    0.58,
+    0.635,
+    0.655,
+    0.585
+   ],
+   "false_flags": [
+    0.6200476595054624,
+    0.5153162949286735
+   ],
+   "hypothesis": "Better",
+   "p_holm": 1.0053695843062199e-106,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "no late reports, 15% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Improved Farrington (Noufaily et al., 2013)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8195,
+   "ours_mcse": 0.009411871935663662,
+   "comparator_found": 0.834,
+   "comparator_mcse": 0.006359594676112969,
+   "difference": -0.014499999999999968,
+   "ci": [
+    -0.03558842433658804,
+    0.006588424336588107
+   ],
+   "only_ours": 96,
+   "only_comparator": 125,
+   "p": 0.05938929530167107,
+   "ahead": 0.1,
+   "ours_by_rep": [
+    0.83,
+    0.81,
+    0.82,
+    0.8,
+    0.785,
+    0.885,
+    0.79,
+    0.815,
+    0.85,
+    0.81
+   ],
+   "comparator_by_rep": [
+    0.87,
+    0.82,
+    0.84,
+    0.835,
+    0.8,
+    0.825,
+    0.835,
+    0.82,
+    0.86,
+    0.835
+   ],
+   "false_flags": [
+    0.57455929743095,
+    0.5804567867152431
+   ],
+   "hypothesis": "As good",
+   "p_holm": 0.1781678859050132,
+   "verdict": "Inconclusive",
+   "as_hoped": false
+  },
+  {
+   "trial": "T3",
+   "condition": "no late reports, 15% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Seasonal regression (Serfling type)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8195,
+   "ours_mcse": 0.009411871935663662,
+   "comparator_found": 0.8525,
+   "comparator_mcse": 0.00866826908263057,
+   "difference": -0.032999999999999974,
+   "ci": [
+    -0.0625987019309969,
+    -0.0034012980690030573
+   ],
+   "only_ours": 97,
+   "only_comparator": 163,
+   "p": 5.093575994199916e-05,
+   "ahead": 0.1,
+   "ours_by_rep": [
+    0.83,
+    0.81,
+    0.82,
+    0.8,
+    0.785,
+    0.885,
+    0.79,
+    0.815,
+    0.85,
+    0.81
+   ],
+   "comparator_by_rep": [
+    0.88,
+    0.85,
+    0.835,
+    0.88,
+    0.825,
+    0.82,
+    0.865,
+    0.865,
+    0.89,
+    0.815
+   ],
+   "false_flags": [
+    0.57455929743095,
+    0.5662455181436549
+   ],
+   "hypothesis": "As good",
+   "p_holm": 0.00030561455965199495,
+   "verdict": "Worse",
+   "as_hoped": false
+  },
+  {
+   "trial": "T3",
+   "condition": "no late reports, 15% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Farrington (1996)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8195,
+   "ours_mcse": 0.009411871935663662,
+   "comparator_found": 0.7394999999999999,
+   "comparator_mcse": 0.01065754818583212,
+   "difference": 0.08000000000000002,
+   "ci": [
+    0.06107475019979921,
+    0.09892524980020082
+   ],
+   "only_ours": 249,
+   "only_comparator": 89,
+   "p": 1.1446676597958576e-18,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.83,
+    0.81,
+    0.82,
+    0.8,
+    0.785,
+    0.885,
+    0.79,
+    0.815,
+    0.85,
+    0.81
+   ],
+   "comparator_by_rep": [
+    0.795,
+    0.74,
+    0.745,
+    0.69,
+    0.725,
+    0.78,
+    0.74,
+    0.715,
+    0.765,
+    0.7
+   ],
+   "false_flags": [
+    0.57455929743095,
+    0.6081739512441241
+   ],
+   "hypothesis": "Better",
+   "p_holm": 1.1446676597958576e-17,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "no late reports, 15% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "EARS C2",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8195,
+   "ours_mcse": 0.009411871935663662,
+   "comparator_found": 0.5785,
+   "comparator_mcse": 0.009917717031207892,
+   "difference": 0.24100000000000002,
+   "ci": [
+    0.2122489606448741,
+    0.26975103935512595
+   ],
+   "only_ours": 551,
+   "only_comparator": 69,
+   "p": 2.8482902915222795e-94,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.83,
+    0.81,
+    0.82,
+    0.8,
+    0.785,
+    0.885,
+    0.79,
+    0.815,
+    0.85,
+    0.81
+   ],
+   "comparator_by_rep": [
+    0.595,
+    0.525,
+    0.575,
+    0.565,
+    0.595,
+    0.555,
+    0.57,
+    0.59,
+    0.645,
+    0.57
+   ],
+   "false_flags": [
+    0.57455929743095,
+    0.5152977789141798
+   ],
+   "hypothesis": "Better",
+   "p_holm": 5.981409612196787e-93,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "half of missed weeks carried, 3% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Improved Farrington (Noufaily et al., 2013)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8705,
+   "ours_mcse": 0.00905078265492365,
+   "comparator_found": 0.7935000000000001,
+   "comparator_mcse": 0.009370461864580392,
+   "difference": 0.07699999999999999,
+   "ci": [
+    0.049337344017611015,
+    0.10466265598238896
+   ],
+   "only_ours": 202,
+   "only_comparator": 48,
+   "p": 1.1746133231263483e-23,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.88,
+    0.85,
+    0.9,
+    0.845,
+    0.84,
+    0.915,
+    0.85,
+    0.84,
+    0.9,
+    0.885
+   ],
+   "comparator_by_rep": [
+    0.835,
+    0.75,
+    0.835,
+    0.765,
+    0.795,
+    0.765,
+    0.815,
+    0.805,
+    0.795,
+    0.775
+   ],
+   "false_flags": [
+    0.6194474128045296,
+    0.5874554941324669
+   ],
+   "hypothesis": "Better",
+   "p_holm": 1.409535987751618e-22,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "half of missed weeks carried, 3% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Seasonal regression (Serfling type)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8705,
+   "ours_mcse": 0.00905078265492365,
+   "comparator_found": 0.8140000000000001,
+   "comparator_mcse": 0.008875684637129557,
+   "difference": 0.056499999999999995,
+   "ci": [
+    0.028999665292945977,
+    0.08400033470705401
+   ],
+   "only_ours": 172,
+   "only_comparator": 59,
+   "p": 5.2940255556205444e-14,
+   "ahead": 0.9,
+   "ours_by_rep": [
+    0.88,
+    0.85,
+    0.9,
+    0.845,
+    0.84,
+    0.915,
+    0.85,
+    0.84,
+    0.9,
+    0.885
+   ],
+   "comparator_by_rep": [
+    0.815,
+    0.785,
+    0.87,
+    0.805,
+    0.785,
+    0.79,
+    0.825,
+    0.85,
+    0.8,
+    0.815
+   ],
+   "false_flags": [
+    0.6194474128045296,
+    0.5662029173193577
+   ],
+   "hypothesis": "Better",
+   "p_holm": 4.76462300005849e-13,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "half of missed weeks carried, 3% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Farrington (1996)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8705,
+   "ours_mcse": 0.00905078265492365,
+   "comparator_found": 0.709,
+   "comparator_mcse": 0.010796089827134425,
+   "difference": 0.1615,
+   "ci": [
+    0.12889222410221757,
+    0.19410777589778244
+   ],
+   "only_ours": 358,
+   "only_comparator": 35,
+   "p": 1.4206560893430195e-68,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.88,
+    0.85,
+    0.9,
+    0.845,
+    0.84,
+    0.915,
+    0.85,
+    0.84,
+    0.9,
+    0.885
+   ],
+   "comparator_by_rep": [
+    0.735,
+    0.69,
+    0.72,
+    0.66,
+    0.735,
+    0.7,
+    0.74,
+    0.73,
+    0.735,
+    0.645
+   ],
+   "false_flags": [
+    0.6194474128045296,
+    0.601054929991221
+   ],
+   "hypothesis": "Better",
+   "p_holm": 2.841312178686039e-67,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "half of missed weeks carried, 3% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "EARS C2",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8705,
+   "ours_mcse": 0.00905078265492365,
+   "comparator_found": 0.587,
+   "comparator_mcse": 0.006839428176227731,
+   "difference": 0.28350000000000003,
+   "ci": [
+    0.25871816372824646,
+    0.3082818362717536
+   ],
+   "only_ours": 618,
+   "only_comparator": 51,
+   "p": 1.0138583123978658e-124,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.88,
+    0.85,
+    0.9,
+    0.845,
+    0.84,
+    0.915,
+    0.85,
+    0.84,
+    0.9,
+    0.885
+   ],
+   "comparator_by_rep": [
+    0.61,
+    0.62,
+    0.59,
+    0.56,
+    0.565,
+    0.57,
+    0.57,
+    0.605,
+    0.605,
+    0.575
+   ],
+   "false_flags": [
+    0.6194474128045296,
+    0.5277596510332502
+   ],
+   "hypothesis": "Better",
+   "p_holm": 2.5346457809946644e-123,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "half of missed weeks carried, 15% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Improved Farrington (Noufaily et al., 2013)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8445,
+   "ours_mcse": 0.009293067906300436,
+   "comparator_found": 0.6159999999999999,
+   "comparator_mcse": 0.008426149773176366,
+   "difference": 0.2285,
+   "ci": [
+    0.19993494111681195,
+    0.2570650588831881
+   ],
+   "only_ours": 510,
+   "only_comparator": 53,
+   "p": 8.259329895254603e-95,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.855,
+    0.85,
+    0.845,
+    0.82,
+    0.815,
+    0.905,
+    0.81,
+    0.825,
+    0.875,
+    0.845
+   ],
+   "comparator_by_rep": [
+    0.64,
+    0.64,
+    0.585,
+    0.645,
+    0.605,
+    0.61,
+    0.63,
+    0.605,
+    0.635,
+    0.565
+   ],
+   "false_flags": [
+    0.5774981034462379,
+    0.6277052554837507
+   ],
+   "hypothesis": "Better",
+   "p_holm": 1.8170525769560125e-93,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "half of missed weeks carried, 15% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Seasonal regression (Serfling type)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8445,
+   "ours_mcse": 0.009293067906300436,
+   "comparator_found": 0.6585000000000001,
+   "comparator_mcse": 0.004946940693218614,
+   "difference": 0.18599999999999994,
+   "ci": [
+    0.16358196832904365,
+    0.20841803167095624
+   ],
+   "only_ours": 440,
+   "only_comparator": 68,
+   "p": 1.0341405285385932e-67,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.855,
+    0.85,
+    0.845,
+    0.82,
+    0.815,
+    0.905,
+    0.81,
+    0.825,
+    0.875,
+    0.845
+   ],
+   "comparator_by_rep": [
+    0.65,
+    0.67,
+    0.67,
+    0.655,
+    0.655,
+    0.68,
+    0.68,
+    0.645,
+    0.645,
+    0.635
+   ],
+   "false_flags": [
+    0.5774981034462379,
+    0.6200254095827001
+   ],
+   "hypothesis": "Better",
+   "p_holm": 1.964867004223327e-66,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "half of missed weeks carried, 15% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Farrington (1996)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8445,
+   "ours_mcse": 0.009293067906300436,
+   "comparator_found": 0.5469999999999999,
+   "comparator_mcse": 0.011742609969205686,
+   "difference": 0.2975,
+   "ci": [
+    0.2621644192774478,
+    0.33283558072255215
+   ],
+   "only_ours": 645,
+   "only_comparator": 50,
+   "p": 8.952340141857077e-133,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.855,
+    0.85,
+    0.845,
+    0.82,
+    0.815,
+    0.905,
+    0.81,
+    0.825,
+    0.875,
+    0.845
+   ],
+   "comparator_by_rep": [
+    0.535,
+    0.56,
+    0.54,
+    0.565,
+    0.555,
+    0.535,
+    0.58,
+    0.54,
+    0.6,
+    0.46
+   ],
+   "false_flags": [
+    0.5774981034462379,
+    0.6093839190742745
+   ],
+   "hypothesis": "Better",
+   "p_holm": 2.32760843688284e-131,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T3",
+   "condition": "half of missed weeks carried, 15% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "EARS C2",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8445,
+   "ours_mcse": 0.009293067906300436,
+   "comparator_found": 0.49349999999999994,
+   "comparator_mcse": 0.00840138877408571,
+   "difference": 0.351,
+   "ci": [
+    0.3173729524935655,
+    0.38462704750643445
+   ],
+   "only_ours": 745,
+   "only_comparator": 43,
+   "p": 2.386416544259453e-166,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.855,
+    0.85,
+    0.845,
+    0.82,
+    0.815,
+    0.905,
+    0.81,
+    0.825,
+    0.875,
+    0.845
+   ],
+   "comparator_by_rep": [
+    0.495,
+    0.475,
+    0.525,
+    0.52,
+    0.465,
+    0.44,
+    0.505,
+    0.495,
+    0.515,
+    0.5
+   ],
+   "false_flags": [
+    0.5774981034462379,
+    0.598107471443633
+   ],
+   "hypothesis": "Better",
+   "p_holm": 6.443324669500523e-165,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T4",
+   "condition": "districts of 12 units, 4 of them new",
+   "ours": "EpiSphere with the district's season",
+   "comparator": "EpiSphere on the unit alone",
+   "replications": 10,
+   "outbreaks": 1680,
+   "ours_found": 0.8047619047619048,
+   "ours_mcse": 0.006975553901288467,
+   "comparator_found": 0.5613095238095239,
+   "comparator_mcse": 0.015189914321764447,
+   "difference": 0.24345238095238092,
+   "ci": [
+    0.2090693531122088,
+    0.27783540879255303
+   ],
+   "only_ours": 427,
+   "only_comparator": 18,
+   "p": 1.1860881100791756e-102,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.7797619047619048,
+    0.8095238095238095,
+    0.7797619047619048,
+    0.8035714285714286,
+    0.8095238095238095,
+    0.8035714285714286,
+    0.8511904761904762,
+    0.8214285714285714,
+    0.8095238095238095,
+    0.7797619047619048
+   ],
+   "comparator_by_rep": [
+    0.5595238095238095,
+    0.625,
+    0.5178571428571429,
+    0.5773809523809523,
+    0.5238095238095238,
+    0.6488095238095238,
+    0.5892857142857143,
+    0.5059523809523809,
+    0.5357142857142857,
+    0.5297619047619048
+   ],
+   "false_flags": [
+    0.6100614285112486,
+    0.5834711422222547
+   ],
+   "hypothesis": "Better",
+   "p_holm": 2.728002653182104e-101,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T5",
+   "condition": "half of missed weeks carried, 8% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Gradient-boosted trees (machine learning)",
+   "replications": 3,
+   "outbreaks": 600,
+   "ours_found": 0.8783333333333334,
+   "ours_mcse": 0.00927960727138338,
+   "comparator_found": 0.6866666666666666,
+   "comparator_mcse": 0.0072648315725677625,
+   "difference": 0.19166666666666665,
+   "ci": [
+    0.12325332693838145,
+    0.2600800063949519
+   ],
+   "only_ours": 129,
+   "only_comparator": 14,
+   "p": 1.7845793097201734e-24,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.885,
+    0.86,
+    0.89
+   ],
+   "comparator_by_rep": [
+    0.675,
+    0.7,
+    0.685
+   ],
+   "false_flags": [
+    0.561596694299439,
+    0.557510839793379
+   ],
+   "hypothesis": "As good or Better",
+   "p_holm": 2.4984110336082428e-23,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T5",
+   "condition": "half of missed weeks carried, 8% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Neural network (machine learning)",
+   "replications": 3,
+   "outbreaks": 600,
+   "ours_found": 0.8783333333333334,
+   "ours_mcse": 0.00927960727138338,
+   "comparator_found": 0.695,
+   "comparator_mcse": 0.004999999999999968,
+   "difference": 0.18333333333333335,
+   "ci": [
+    0.12732082607428954,
+    0.23934584059237715
+   ],
+   "only_ours": 124,
+   "only_comparator": 14,
+   "p": 3.4012549681581357e-23,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.885,
+    0.86,
+    0.89
+   ],
+   "comparator_by_rep": [
+    0.7,
+    0.7,
+    0.685
+   ],
+   "false_flags": [
+    0.561596694299439,
+    0.5614685579107722
+   ],
+   "hypothesis": "As good or Better",
+   "p_holm": 3.7413804649739494e-22,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T5",
+   "condition": "half of missed weeks carried, 8% of weeks missing",
+   "ours": "EpiSphere",
+   "comparator": "Isolation forest (machine learning)",
+   "replications": 3,
+   "outbreaks": 600,
+   "ours_found": 0.8783333333333334,
+   "ours_mcse": 0.00927960727138338,
+   "comparator_found": 0.6883333333333334,
+   "comparator_mcse": 0.011666666666666643,
+   "difference": 0.18999999999999997,
+   "ci": [
+    0.1651566179167705,
+    0.21484338208322945
+   ],
+   "only_ours": 128,
+   "only_comparator": 14,
+   "p": 3.2226810632723062e-24,
+   "ahead": 1.0,
+   "ours_by_rep": [
+    0.885,
+    0.86,
+    0.89
+   ],
+   "comparator_by_rep": [
+    0.685,
+    0.67,
+    0.71
+   ],
+   "false_flags": [
+    0.561596694299439,
+    0.5437396912636316
+   ],
+   "hypothesis": "As good or Better",
+   "p_holm": 4.1894853822539983e-23,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T6",
+   "condition": "no late reports, 8% of weeks missing",
+   "ours": "EpiSphere with the outlier floor",
+   "comparator": "EpiSphere",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8305,
+   "ours_mcse": 0.005795112883571231,
+   "comparator_found": 0.8495000000000001,
+   "comparator_mcse": 0.005294126724756202,
+   "difference": -0.018999999999999996,
+   "ci": [
+    -0.024277999999999997,
+    -0.013721999999999995
+   ],
+   "only_ours": 9,
+   "only_comparator": 47,
+   "p": 2.571572048082338e-07,
+   "ahead": 0.0,
+   "ours_by_rep": [
+    0.855,
+    0.83,
+    0.825,
+    0.815,
+    0.805,
+    0.85,
+    0.84,
+    0.805,
+    0.85,
+    0.83
+   ],
+   "comparator_by_rep": [
+    0.87,
+    0.845,
+    0.86,
+    0.835,
+    0.82,
+    0.865,
+    0.85,
+    0.83,
+    0.865,
+    0.855
+   ],
+   "false_flags": [
+    0.61889637559433,
+    0.6165161354943189
+   ],
+   "hypothesis": "As good or Better",
+   "nominal": [
+    0.008763878481414602,
+    0.009786965387698677
+   ],
+   "nominal_rarest": [
+    0.00399977422877915,
+    0.008090757856143363
+   ],
+   "p_holm": 5.143144096164676e-07,
+   "verdict": "As good",
+   "as_hoped": true
+  },
+  {
+   "trial": "T6",
+   "condition": "half of missed weeks carried, 8% of weeks missing",
+   "ours": "EpiSphere with the outlier floor",
+   "comparator": "EpiSphere",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8474999999999999,
+   "ours_mcse": 0.0062472216046637755,
+   "comparator_found": 0.8684999999999998,
+   "comparator_mcse": 0.007228416147400486,
+   "difference": -0.02100000000000002,
+   "ci": [
+    -0.02850220527578394,
+    -0.013497794724216097
+   ],
+   "only_ours": 13,
+   "only_comparator": 55,
+   "p": 2.7465771122682156e-07,
+   "ahead": 0.0,
+   "ours_by_rep": [
+    0.865,
+    0.845,
+    0.85,
+    0.825,
+    0.845,
+    0.87,
+    0.855,
+    0.815,
+    0.875,
+    0.83
+   ],
+   "comparator_by_rep": [
+    0.885,
+    0.86,
+    0.89,
+    0.845,
+    0.855,
+    0.905,
+    0.87,
+    0.83,
+    0.885,
+    0.86
+   ],
+   "false_flags": [
+    0.6289433407492627,
+    0.6235997406037697
+   ],
+   "hypothesis": "As good or Better",
+   "nominal": [
+    0.009411728696506945,
+    0.010639349873735094
+   ],
+   "nominal_rarest": [
+    0.0043177330032747275,
+    0.009226916230725277
+   ],
+   "p_holm": 5.143144096164676e-07,
+   "verdict": "As good",
+   "as_hoped": true
+  },
+  {
+   "trial": "T7",
+   "condition": "no late reports, 3% of weeks missing",
+   "ours": "EpiSphere, catch-up rule off",
+   "comparator": "Improved Farrington (Noufaily et al., 2013)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8654999999999999,
+   "ours_mcse": 0.007357913351548045,
+   "comparator_found": 0.8435,
+   "comparator_mcse": 0.007073031724640988,
+   "difference": 0.02200000000000002,
+   "ci": [
+    -0.0022103282918675034,
+    0.04621032829186754
+   ],
+   "only_ours": 108,
+   "only_comparator": 64,
+   "p": 0.0009857426331598485,
+   "ahead": 0.8,
+   "ours_by_rep": [
+    0.86,
+    0.86,
+    0.875,
+    0.845,
+    0.865,
+    0.82,
+    0.895,
+    0.855,
+    0.885,
+    0.895
+   ],
+   "comparator_by_rep": [
+    0.89,
+    0.855,
+    0.865,
+    0.84,
+    0.825,
+    0.825,
+    0.84,
+    0.85,
+    0.83,
+    0.815
+   ],
+   "false_flags": [
+    0.6103931851192181,
+    0.6186112264820248
+   ],
+   "hypothesis": "As good",
+   "p_holm": 0.003942970532639394,
+   "verdict": "Better",
+   "as_hoped": true
+  },
+  {
+   "trial": "T7",
+   "condition": "no late reports, 3% of weeks missing",
+   "ours": "EpiSphere, catch-up rule off",
+   "comparator": "Seasonal regression (Serfling type)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.8654999999999999,
+   "ours_mcse": 0.007357913351548045,
+   "comparator_found": 0.8665,
+   "comparator_mcse": 0.009575721614815482,
+   "difference": -0.001000000000000012,
+   "ci": [
+    -0.02064745184495946,
+    0.018647451844959438
+   ],
+   "only_ours": 86,
+   "only_comparator": 88,
+   "p": 0.9395993719521458,
+   "ahead": 0.5,
+   "ours_by_rep": [
+    0.86,
+    0.86,
+    0.875,
+    0.845,
+    0.865,
+    0.82,
+    0.895,
+    0.855,
+    0.885,
+    0.895
+   ],
+   "comparator_by_rep": [
+    0.88,
+    0.88,
+    0.905,
+    0.84,
+    0.87,
+    0.8,
+    0.87,
+    0.9,
+    0.865,
+    0.855
+   ],
+   "false_flags": [
+    0.6103931851192181,
+    0.5991393547586583
+   ],
+   "hypothesis": "As good",
+   "p_holm": 0.9395993719521458,
+   "verdict": "As good",
+   "as_hoped": true
+  },
+  {
+   "trial": "T7",
+   "condition": "no late reports, 15% of weeks missing",
+   "ours": "EpiSphere, catch-up rule off",
+   "comparator": "Improved Farrington (Noufaily et al., 2013)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.85,
+   "ours_mcse": 0.005916079783099622,
+   "comparator_found": 0.8345,
+   "comparator_mcse": 0.009702519718551919,
+   "difference": 0.01549999999999998,
+   "ci": [
+    -0.008900376656928903,
+    0.03990037665692887
+   ],
+   "only_ours": 101,
+   "only_comparator": 70,
+   "p": 0.021506542463250306,
+   "ahead": 0.7,
+   "ours_by_rep": [
+    0.845,
+    0.85,
+    0.86,
+    0.82,
+    0.85,
+    0.82,
+    0.88,
+    0.85,
+    0.865,
+    0.86
+   ],
+   "comparator_by_rep": [
+    0.895,
+    0.845,
+    0.855,
+    0.825,
+    0.805,
+    0.81,
+    0.845,
+    0.855,
+    0.82,
+    0.79
+   ],
+   "false_flags": [
+    0.5931959075398785,
+    0.5807651447359425
+   ],
+   "hypothesis": "As good",
+   "p_holm": 0.06451962738975092,
+   "verdict": "As good",
+   "as_hoped": true
+  },
+  {
+   "trial": "T7",
+   "condition": "no late reports, 15% of weeks missing",
+   "ours": "EpiSphere, catch-up rule off",
+   "comparator": "Seasonal regression (Serfling type)",
+   "replications": 10,
+   "outbreaks": 2000,
+   "ours_found": 0.85,
+   "ours_mcse": 0.005916079783099622,
+   "comparator_found": 0.858,
+   "comparator_mcse": 0.010333333333333333,
+   "difference": -0.008000000000000018,
+   "ci": [
+    -0.026865073972820796,
+    0.01086507397282076
+   ],
+   "only_ours": 84,
+   "only_comparator": 100,
+   "p": 0.26875982532443987,
+   "ahead": 0.4,
+   "ours_by_rep": [
+    0.845,
+    0.85,
+    0.86,
+    0.82,
+    0.85,
+    0.82,
+    0.88,
+    0.85,
+    0.865,
+    0.86
+   ],
+   "comparator_by_rep": [
+    0.89,
+    0.875,
+    0.89,
+    0.835,
+    0.855,
+    0.785,
+    0.875,
+    0.885,
+    0.85,
+    0.84
+   ],
+   "false_flags": [
+    0.5931959075398785,
+    0.5849596724745851
+   ],
+   "hypothesis": "As good",
+   "p_holm": 0.5375196506488797,
+   "verdict": "As good",
+   "as_hoped": true
+  }
+ ]
+}

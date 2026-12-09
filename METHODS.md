@@ -235,11 +235,12 @@ results: `research/results/exploratory-*.md`; confirmatory: trials T3 and T5 in
 | Mean + 2 SD of the last 8 weeks | Common district spreadsheet rule | Found far fewer outbreaks (38–53%) | Not adopted |
 | EARS C1, C2, C3 | Hutwagner et al. (2003); Fricker, Hegler and Dunfee (2008) | 50–61% | Not adopted; C2's baseline is the fallback in 3.7 |
 | Farrington (1996) | Farrington et al. (1996) | 59–73% | Not adopted; its reference weeks and reweighting are used |
-| Improved Farrington | Noufaily et al. (2013) | 66% with late reports, 84% without | Not adopted as a whole; its negative binomial and reweighting ideas are used |
-| Seasonal regression (Serfling type) | Serfling (1963) | 73% with late reports, 88% without: as good as EpiSphere when no report is late | Not adopted: needs a regression fit per week and loses more when reports are late |
-| Isolation forest | Liu, Ting and Zhou (2008) | 70–81% | Not adopted: unsupervised, no calibrated false-flag rate |
-| Gradient-boosted trees, Poisson loss | Friedman (2001); Ke et al. (2017) | 69–83%; 56% for new units | Not adopted: no better, much slower, needs scikit-learn |
-| Neural network (multi-layer perceptron) | Rumelhart, Hinton and Williams (1986) | 69–80% | Not adopted: no better, harder to explain |
+| Improved Farrington | Noufaily et al. (2013) | Trial T3: 62–79% with late reports (EpiSphere 84–87%), 83–85% without (EpiSphere 82–87%) | Not adopted as a whole; its negative binomial and reweighting ideas are used |
+| Seasonal regression (Serfling type) | Serfling (1963) | Trial T3: 66–81% with late reports; 85–86% without, **better than EpiSphere with 15% of weeks missing and no late reports** (−3.3 points) | Not adopted: needs a regression fit per week and loses more when reports are late; with the catch-up rule off, as the model checks advise when no case is late, EpiSphere was as good (trial T7) |
+| Isolation forest | Liu, Ting and Zhou (2008) | Trial T5: 68.8% against EpiSphere's 87.8% | Not adopted: unsupervised, no calibrated false-flag rate |
+| Gradient-boosted trees, Poisson loss | Friedman (2001); Ke et al. (2017) | Trial T5: 68.7% against 87.8%; 56% for new units (exploratory) | Not adopted: worse, much slower, needs scikit-learn |
+| Neural network (multi-layer perceptron) | Rumelhart, Hinton and Williams (1986) | Trial T5: 69.5% against 87.8% | Not adopted: worse, harder to explain |
+| A floor of 3 cases on what counts as a past outbreak | Our candidate fix for rare diseases | Trial T6: as good in outbreaks found (−1.9 and −2.1 points), but the rarest pattern crossed the 1% line in 0.4% of ordinary weeks, against 0.8–0.9% without it | Not adopted, by the rule set before the trial: it moved the rarest pattern further from 1% |
 | Averages of several methods (ensembles) | Dietterich (2000) | 77–84%, never above EpiSphere alone | Not adopted |
 
 Machine learning was not rejected on principle. On these data the models had
@@ -262,7 +263,31 @@ on real data too, by anyone.
   published before they start.
 
 Every number can be reproduced with `python research/trials.py`, which records
-the code version, software versions and a checksum of the results.
+the code version, software versions and a checksum of the results;
+`python research/trials.py --verify` checks the saved results against their
+checksums.
+
+### 7.1 What the confirmatory trials found
+
+All on simulated reports, 10 repeats each (3 for machine learning), every
+method held to 0.6 false flags per unit per year. Full tables:
+`research/results/trials.md`. 25 of the 27 comparisons of the main protocol
+came out as hoped; both amendments came out as hoped.
+
+| Trial | Question | Result |
+|---|---|---|
+| T1 | Does the catch-up rule help when missed weeks' cases arrive late? | Better whenever any are carried: +3.0 points (25% carried) to +12.5 (100%). As good when none are (−1.8). |
+| T2 | Does leaving catch-up reports out of the baseline help? | As good (50% carried) and Better (100%, +1.7). With it, ordinary weeks crossed the 1% line 1.06–1.13% of the time, close to the promise; without it 0.55–0.65%, because catch-up reports inflated the baseline |
+| T3 | EpiSphere against improved Farrington, seasonal regression, Farrington (1996), EARS C2 | Better than all four in all 8 comparisons with late reports (84.5–87.1% against 49.3–81.4%). With none late: Better than Farrington and EARS C2; against improved Farrington Better (3% missing) and Inconclusive (15%); against seasonal regression As good (3%) and **Worse** (15%, −3.3 points) |
+| T4 | Does borrowing the district's season help new units? | Better: 80.5% against 56.1% |
+| T5 | Gradient-boosted trees, neural network, isolation forest | EpiSphere Better than each: 87.8% against 68.7–69.5% |
+| T6 | A floor on what counts as a past outbreak (rare diseases) | As good in outbreaks found, but further from 1% for the rarest pattern: not adopted |
+| T7 | EpiSphere with the catch-up rule off where no case is late | As good as seasonal regression and improved Farrington in all four comparisons; Better than improved Farrington at 3% missing |
+
+What this supports: the gains come from reading late reports (T1, T3) and new
+units (T4) correctly. With complete, on-time reports the core baseline is as good
+as the best established methods, not better, provided the catch-up rule is set
+as the model checks advise.
 
 ## 8. Limitations
 
@@ -278,6 +303,18 @@ the code version, software versions and a checksum of the results.
 - The method looks at one unit at a time (apart from borrowing the season). An
   outbreak spread thinly over many units may be missed; district-wide detection
   is future work.
+- For rare diseases (fewer than about one case every few weeks), calibration is
+  imperfect: on the demonstration data the top tenth of the predicted
+  distribution held 15–16% of weeks instead of 10%. A candidate fix (trial T6)
+  over-corrected and was not adopted. For these diseases, the minimum of 3 cases
+  (3.8) does most of the work, and the check A1 says how far a district's own
+  data depart.
+- Where no case arrives late and many weeks are missing, the catch-up rule is
+  the wrong setting, and with it on EpiSphere did worse than seasonal regression
+  (trial T3). The check A6 detects this. With the rule off, as the check
+  advises, EpiSphere was as good as seasonal regression and improved Farrington
+  in those conditions (trial T7). The setting has to be right: EpiSphere does
+  not yet choose it on its own.
 - A signal is a reason to check, not a declared outbreak.
 
 ## 9. Code, licences and credit

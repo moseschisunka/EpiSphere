@@ -286,7 +286,7 @@ def provenance(results) -> dict:
             return "not installed"
     try:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip() or "unknown"
-        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "episphere", "research"], cwd=HERE.parent, capture_output=True, text=True).stdout.strip())
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", "episphere", "research", ":(exclude)research/results"], cwd=HERE.parent, capture_output=True, text=True).stdout.strip())
     except Exception:
         commit, dirty = "unknown", True
     body = json.dumps([r for r in results if family(r["trial"]) == "main"] or results, sort_keys=True).encode()   # the main protocol; amendments get their own
@@ -333,15 +333,50 @@ def write(results, prov) -> None:
     out = HERE / "results"
     out.mkdir(exist_ok=True)
     (out / "trials.json").write_text(json.dumps({"provenance": prov, "results": results}, indent=1), encoding="utf-8")
-    met = sum(r["as_hoped"] for r in results)
-    head = (f"# Trial results\n\nOn trial: simulated reports only. Protocol: [TRIALS.md](../TRIALS.md). "
-            f"{len(results)} pre-specified comparisons; {met} came out as the protocol hoped, {len(results) - met} did not.\n\n"
-            f"Every method is held to {B.TARGET} false flags per unit per year, set on separate simulated units. MCSE: Monte Carlo standard error, in points. "
-            f"p: exact McNemar test on the outbreaks the two methods disagreed on, corrected with the Holm method over all {len(results)} comparisons.\n\n"
-            f"Produced by `python research/trials.py` with Python {prov['python']}, numpy {prov['numpy']}, scipy {prov['scipy']}, scikit-learn {prov['sklearn']}, "
-            f"from commit {prov['commit'][:12]}{' with uncommitted changes' if prov['uncommitted_changes'] else ''}. Seeds from {prov['seed']:,}. "
-            f"Checksum of the results (SHA-256): `{prov['sha256'][:16]}`.\n")
-    (out / "trials.md").write_text(head + table(results), encoding="utf-8")
+    (out / "trials.md").write_text(report(results, prov), encoding="utf-8")
+
+
+def report(results, prov) -> str:
+    """The human-readable results, written only from the saved results."""
+    def counts(rows):
+        met = sum(r["as_hoped"] for r in rows)
+        return f"{len(rows)} pre-specified comparisons; {met} came out as the protocol hoped, {len(rows) - met} did not"
+
+    def made(p):
+        return (f"Python {p['python']}, numpy {p['numpy']}, scipy {p['scipy']}, scikit-learn {p['sklearn']}, "
+                f"from commit {p['commit'][:12]}{' (flagged as having uncommitted changes; see protocol deviation 4)' if p['uncommitted_changes'] else ''}")
+
+    main = [r for r in results if family(r["trial"]) == "main"]
+    lines = ["# Trial results", "",
+             "On trial: simulated reports only. Protocol: [TRIALS.md](../TRIALS.md).", "",
+             f"**Main protocol (T1–T5):** {counts(main)}. Produced by `python research/trials.py` with {made(prov)}. "
+             f"Seeds from {prov['seed']:,}. Checksum of these results (SHA-256): `{prov['sha256'][:16]}`."]
+    for tid, p in sorted(prov.get("amendments", {}).items()):
+        rows = [r for r in results if r["trial"] == tid]
+        fam = family(tid)
+        lines.append(f"\n**{tid} ({fam}):** {counts(rows)}. Added with `python research/trials.py --add {tid}` with {made(p)}. "
+                     f"Checksum (SHA-256): `{p['sha256'][:16]}`.")
+    lines += ["", f"Every method is held to {B.TARGET} false flags per unit per year, set on separate simulated units. "
+              "MCSE: Monte Carlo standard error, in points. p: exact McNemar test on the outbreaks the two methods disagreed on, "
+              "corrected with the Holm method within its family: the main protocol, and each amendment on its own."]
+    return "\n".join(lines) + "\n" + table(results)
+
+
+def verify(saved: dict) -> bool:
+    """Recompute each family's checksum. The main run's checksum was recorded before protocol deviation 3,
+    under which a Better verdict did not count as meeting an As good hypothesis; that one field is set back first."""
+    def digest(rows):
+        return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    res, prov = saved["results"], saved["provenance"]
+    main = [dict(r) for r in res if family(r["trial"]) == "main"]
+    for r in main:
+        if r["verdict"] == "Better" and r["hypothesis"] == "As good":
+            r["as_hoped"] = False
+    checks = [("Main protocol (T1-T5)", digest(main), prov["sha256"])]
+    checks += [(tid, digest([r for r in res if r["trial"] == tid]), a["sha256"]) for tid, a in sorted(prov.get("amendments", {}).items())]
+    for name, got, want in checks:
+        print(f"{name}: {'matches' if got == want else 'DOES NOT MATCH'} ({got[:16]}, recorded {want[:16]})")
+    return all(got == want for _, got, want in checks)
 
 
 def main() -> None:
@@ -349,8 +384,16 @@ def main() -> None:
     ap.add_argument("--only", help="run only the trial with this id, e.g. T1 (results are not saved)")
     ap.add_argument("--add", help="run one trial (an amendment) and add it to the saved results, e.g. T6")
     ap.add_argument("--reps", type=int, help="replications for a quick look (results are not saved)")
+    ap.add_argument("--verify", action="store_true", help="recompute the checksums of the saved results and compare them with the recorded ones")
+    ap.add_argument("--write", action="store_true", help="rewrite results/trials.md from the saved results/trials.json (runs nothing)")
     ap.add_argument("--check", action="store_true", help="rerun the first replication of T1's first condition and compare with the saved results")
     args = ap.parse_args()
+    if args.verify:
+        sys.exit(0 if verify(json.loads((HERE / "results" / "trials.json").read_text())) else 1)
+    if args.write:
+        saved = json.loads((HERE / "results" / "trials.json").read_text())
+        (HERE / "results" / "trials.md").write_text(report(saved["results"], saved["provenance"]), encoding="utf-8")
+        return
     if args.check:
         saved = json.loads((HERE / "results" / "trials.json").read_text())
         trial = TRIALS[0]

@@ -1,0 +1,20 @@
+{
+ "headline": [
+  {
+   "figure": "86% vs 83%",
+   "label": "of outbreaks found when missed weeks' cases arrive late (25% of missed weeks' cases carried), with and without the catch-up rule. Verdict: Better."
+  },
+  {
+   "figure": "87% vs 79%",
+   "label": "EpiSphere against improved Farrington, the method used by the UK Health Security Agency, with late reports (half of missed weeks carried, 3% of weeks missing). Verdict: Better."
+  },
+  {
+   "figure": "80% vs 56%",
+   "label": "of outbreaks found at health units with one year of reports, borrowing the district's season or not. Verdict: Better."
+  }
+ ],
+ "intro": "Each change was tested against the method it improves on, and EpiSphere against the methods health agencies use, in trials whose rules were written before they ran: 10 independent repeats, every method held to the same number of false flags, both methods scored on the same outbreaks.",
+ "note": "When no report was late, EpiSphere with its catch-up rule on was behind or could not be separated from the best methods in 2 of 4 comparisons (Inconclusive against Improved Farrington, 15% of weeks missing; Worse against Seasonal regression, 15% of weeks missing). Set as its own model checks advise, with the rule off, it was as good as or better than them in 4 of 4 (trial T7, added before it ran). The gains come from reading late reports and new units correctly. Simulated reports only.",
+ "trials": 27,
+ "as_hoped": 25
+}

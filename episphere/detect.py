@@ -60,7 +60,7 @@ class Settings:
     catch_up: bool = True          # a report after silent weeks is compared with what is usual for all those weeks
     catch_up_weeks: int = 3        # at most this many silent weeks are counted in
     clean_history: bool = True     # with catch_up, reports that followed silent weeks are left out of every baseline
-    outlier_floor: float = 0.0     # candidate (trial T6): a past week is down-weighted only if at least this many cases above the mean
+    outlier_floor: float = 0.0     # tested in trial T6 and not adopted (kept for re-testing): down-weight a past week only if at least this many cases above the mean
 
 
 @dataclass(frozen=True)

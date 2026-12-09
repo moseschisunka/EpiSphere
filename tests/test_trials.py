@@ -37,3 +37,32 @@ def test_every_trial_names_methods_that_exist():
         for name in [trial["ours"], *trial["against"]]:
             assert name in T.METHODS, name
         assert trial["reps"] - 1 in T.T_975
+
+
+SAVED = Path(__file__).parent.parent / "research" / "results" / "trials.json"
+
+
+@pytest.mark.skipif(not SAVED.exists(), reason="no saved trial results")
+def test_saved_results_match_their_checksums():
+    import json
+    assert T.verify(json.loads(SAVED.read_text()))
+
+
+@pytest.mark.skipif(not SAVED.exists(), reason="no saved trial results")
+def test_report_states_holm_by_family_and_every_trial():
+    import json
+    saved = json.loads(SAVED.read_text())
+    text = T.report(saved["results"], saved["provenance"])
+    assert "within its family" in text and "over all" not in text
+    for trial in {r["trial"] for r in saved["results"]}:
+        assert f"### {trial}." in text
+
+
+def test_verify_catches_a_changed_result():
+    rows = [{"trial": "T1", "verdict": "Better", "hypothesis": "Better", "as_hoped": True, "difference": 0.1}]
+    import hashlib
+    import json
+    prov = {"sha256": hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()}
+    assert T.verify({"results": rows, "provenance": prov})
+    rows[0]["difference"] = 0.2
+    assert not T.verify({"results": rows, "provenance": prov})

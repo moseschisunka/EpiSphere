@@ -42,6 +42,9 @@ results with the versions of Python, numpy and scikit-learn, the git commit of
 the code and a checksum of the results. The same code, seeds and versions give
 the same numbers. `python research/trials.py --check` reruns one replication
 of T1 and confirms that it matches the saved results exactly.
+`python research/trials.py --verify` recomputes the checksum of each family of
+results (the main protocol and each amendment) and compares it with the one
+recorded when the trial ran.
 
 ## How every trial is run
 
@@ -192,6 +195,18 @@ of T1 and confirms that it matches the saved results exactly.
 - **Hypothesis:** As good (non-inferior, margin 3 points) against both. The
   four comparisons form their own Holm family.
 
+## Outcome of the amendments
+
+- **T6:** both primary comparisons were As good (−1.9 and −2.1 points), but for
+  the rarest pattern the share of ordinary weeks above the 1% line fell from
+  0.81% and 0.92% to 0.40% and 0.43%, further from 1%. By the adoption rule,
+  the floor is **not adopted**; `outlier_floor` stays 0.
+- **T7:** with the catch-up rule off where no case arrives late, as the model
+  check A6 advises, EpiSphere was As good as seasonal regression and improved
+  Farrington with 15% of weeks missing, and with 3% missing As good as seasonal
+  regression and Better than improved Farrington. The T3 result, with the rule
+  on, stands as it is.
+
 ## What would change our minds
 
 If a comparison comes out Worse or Inconclusive, the result is published as it
@@ -226,8 +241,29 @@ reason. None changes a hypothesis, a condition, a seed or a verdict rule.
 3. **"As hoped" for non-inferiority hypotheses** (9 December 2026, after
    T1–T4 had run). The summary column "as hoped" counted a Better verdict as
    not meeting a hypothesis of As good. A Better verdict also meets a
-   non-inferiority hypothesis (its confidence interval lies above the margin),
-   so the summary now counts it. No verdict changed.
+   non-inferiority hypothesis (in both such cases here, T3 and T7 against
+   improved Farrington with 3% of weeks missing, the confidence interval's
+   lower end is above the −3-point margin), so the summary now counts it. No
+   verdict changed. The main run's checksum was recorded under the old rule;
+   `--verify` sets that one field back before recomputing it.
+
+4. **A false "uncommitted changes" flag** (9 December 2026, after the main
+   run). The main run (T1–T5, commit f6d0396) and both amendments (T6, commit
+   1048213; T7, commit ef5ca17) record "uncommitted changes". The check looked
+   at the whole `research` folder, which includes the files the run itself
+   writes. In each run's clean copy, `git status` listed only
+   `research/results/trials.json` and `research/results/trials.md` and no
+   changed code. The recorded results were left as they are; the check now
+   leaves `research/results` out.
+
+5. **The results report rewritten from the saved results** (9 December 2026,
+   after T7). The header of `results/trials.md` said the Holm correction ran
+   over all comparisons; as this protocol states, it runs within each family
+   (the main protocol, and each amendment on its own), and the p-values in the
+   tables were always computed that way. The report was rewritten from the
+   saved `trials.json` with `python research/trials.py --write`, which runs
+   nothing. It now gives each family's provenance separately. No number
+   changed.
 
 ## References
 
