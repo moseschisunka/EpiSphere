@@ -4,6 +4,7 @@
     python -m episphere serve --db district.db  open your own file in the browser
     python -m episphere import reports.csv --db district.db
     python -m episphere review --db district.db
+    python -m episphere demo-site --out site    the demonstration as plain web pages
 """
 from __future__ import annotations
 
@@ -57,6 +58,17 @@ def cmd_demo(args) -> int:
     if args.no_serve:
         return 0
     serve(store, args.host, args.port)
+    return 0
+
+
+def cmd_demo_site(args) -> int:
+    from .site import Site
+    base = args.base
+    if base is not None:
+        base = "/" + base.strip("/") + "/" if base.strip("/") else "/"
+    count = Site(weeks_shown=args.weeks).build(Path(args.out), base)
+    print(f"Wrote the online demonstration to {Path(args.out).resolve()}: {count:,} files, all of it made-up data.")
+    print("It can be put on any web host that serves files. Nothing in it can be changed by a visitor.")
     return 0
 
 
@@ -125,6 +137,11 @@ def main(argv=None) -> int:
     common(p, "episphere-demo.db"); network(p)
     p.add_argument("--no-serve", action="store_true", help="write the file and stop")
     p.set_defaults(run=cmd_demo)
+    p = sub.add_parser("demo-site", help="write the demonstration as plain web pages, for a web host that only serves files")
+    p.add_argument("--out", default="site", help="the folder to write into (default: site)")
+    p.add_argument("--weeks", type=int, default=8, help="how many of the newest weeks to include (default: 8)")
+    p.add_argument("--base", help="the address the site will sit under, for example /EpiSphere/; only its 'page not found' page needs it")
+    p.set_defaults(run=cmd_demo_site)
     p = sub.add_parser("import", help="add a CSV file of weekly counts")
     p.add_argument("file"); common(p, "episphere.db")
     p.add_argument("--check", action="store_true", help="show what would be saved, and save nothing")

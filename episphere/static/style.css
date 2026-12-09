@@ -299,3 +299,5 @@ form .btn { justify-self: start; }
   .chart-scroll .chart { min-width: 720px; }
   .swipe { display: block; }
 }
+.locked { font-size: .9rem; color: var(--ink-2); border-left: 3px solid var(--warn-rule); padding-left: 10px; }
+button:disabled, .btn:disabled { opacity: .45; cursor: not-allowed; }

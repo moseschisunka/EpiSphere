@@ -95,7 +95,7 @@ def test_the_way_around_is_on_every_screen(filled):
         page = call(filled, "GET", path)[2]
         assert 'name="week"' in page and "Previous week" in page and "Go to week" in page
     older = call(filled, "GET", "/units?week=2026W30")[2]
-    assert "Newest week" in older and '<option value="2026W30" selected>' in older
+    assert "Newest week" in older and re.search(r'<option value="2026W30" data-href="[^"]+" selected>', older)
     assert 'id="find"' in older and "data-needs" in older
 
 

@@ -32,6 +32,16 @@ python -m episphere demo
 
 Then open <http://localhost:8765/> in a browser on the same computer. The demonstration fills a separate file with made-up reports from twelve made-up units, so you can see signals, silent units and the two-year charts.
 
+## The online demonstration
+
+The same demonstration can be written out as plain web pages and put on any host that only serves files, such as GitHub Pages:
+
+```bash
+python -m episphere demo-site --out site
+```
+
+Those pages are for looking, not for working. A host that only serves files cannot run EpiSphere, so nothing can be saved there, and every page says so. Only the made-up demonstration can be published this way; there is no option to publish a district's own reports. Real use is on your own computer, as below.
+
 ## Use it with your own reports
 
 ```bash
@@ -116,7 +126,7 @@ A method that flags everything finds every outbreak. So each method is scored on
 python benchmark.py
 ```
 
-The behaviour is also pinned down by 73 automated tests, run on Python 3.10 to 3.14 on every change:
+The behaviour is also pinned down by 79 automated tests, run on Python 3.10 to 3.14 on every change:
 
 ```bash
 python -m pip install pytest
@@ -164,6 +174,7 @@ The earlier code is still in this repository's history.
 | `episphere/ingest.py` | Reading a CSV file, refusing what cannot be read. |
 | `episphere/store.py` | The one SQLite file everything is kept in. |
 | `episphere/web.py`, `charts.py`, `static/` | The screens and charts, drawn on the server. |
+| `episphere/site.py` | The online demonstration, written as plain pages. |
 | `episphere/simulate.py`, `demo.py` | Simulated reports for the benchmark and the demonstration. Always labelled as made up. |
 | `benchmark.py`, `BENCHMARK.md` | The test record and the script that produces it. |
 | `tests/` | The automated tests. |

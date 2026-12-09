@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import secrets
 from email.parser import BytesParser
 from email.policy import default as email_policy
@@ -20,6 +21,7 @@ from . import __owner__, __version__, charts, ingest, review, weeks
 from .store import OUTCOMES, Store
 
 STATIC = Path(__file__).parent / "static"
+SOURCE = "https://github.com/moseschisunka/EpiSphere"
 MAX_UPLOAD = 12 * 1024 * 1024
 STATE_CLASS = {"new": "new", "checking": "checking", "real": "real", "not_real": "closed"}
 STATE_LABEL = {"new": "New", **OUTCOMES}
@@ -39,8 +41,10 @@ def plural(n: int, one: str, many: Optional[str] = None) -> str:
 
 
 class App:
-    def __init__(self, store: Store, allowed_hosts=()):
+    def __init__(self, store: Store, allowed_hosts=(), readonly: bool = False, shown_weeks: Optional[int] = None):
         self.store = store
+        self.readonly = readonly          # the online demonstration: nothing can be saved
+        self.shown_weeks = shown_weeks    # show only this many of the newest weeks
         self.token = secrets.token_urlsafe(24)  # stops other web pages from posting forms to this one
         self.hosts = {"localhost", "127.0.0.1", "[::1]", "::1"} | {h.lower() for h in allowed_hosts}
 
@@ -125,8 +129,17 @@ class App:
 
         main_menu = menu([("/", "This week", "week"), ("/units", "All units", "units"), ("/add", "Add reports", "add")])
         more_menu = menu([("/how", "How it works", "how"), ("/settings", "Settings", "settings")])
-        demo = ('<aside class="demo" aria-label="Demonstration data"><strong>Demonstration data.</strong> Every unit and number here is made up, to show how EpiSphere works. '
-                'Start a real file with <code>python -m episphere serve --db mydistrict.db</code>.</aside>') if self.store.get("demo") == "1" else ""
+        if self.readonly:
+            demo = ('<aside class="demo" aria-label="Demonstration data"><strong>Online demonstration.</strong> Every unit and number here is made up, '
+                    f'and nothing can be saved on this page. To use EpiSphere with your own reports, run it on your own computer: <a href="{SOURCE}#readme">how to get it</a>.</aside>')
+            body = re.sub(r'<input type="hidden" name="token" value="[^"]*">', "", body)
+            body = body.replace('type="submit">', 'type="submit" disabled>')
+            body = re.sub(r'(<form method="post".*?)</form>', r'\1<p class="locked">Nothing can be saved in the online demonstration.</p></form>', body, flags=re.S)
+        elif self.store.get("demo") == "1":
+            demo = ('<aside class="demo" aria-label="Demonstration data"><strong>Demonstration data.</strong> Every unit and number here is made up, to show how EpiSphere works. '
+                    'Start a real file with <code>python -m episphere serve --db mydistrict.db</code>.</aside>')
+        else:
+            demo = ""
         return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · EpiSphere</title><link rel="stylesheet" href="/static/style.css"></head>
@@ -139,8 +152,14 @@ class App:
 <span class="owner">EpiSphere is owned by the {__owner__}. © 2026, all rights reserved.</span></div></footer>
 <div id="tip" class="tip" hidden></div><script src="/static/app.js"></script></body></html>"""
 
-    def _week(self, query: Dict[str, str]) -> int:
+    def _range(self) -> Tuple[int, int]:
         first, last = self.store.week_range()
+        if self.shown_weeks:
+            first = max(first, last - self.shown_weeks + 1)
+        return first, last
+
+    def _week(self, query: Dict[str, str]) -> int:
+        first, last = self._range()
         if "week" in query:
             week = weeks.parse(query["week"])
             return max(first, min(week, last))
@@ -148,7 +167,7 @@ class App:
 
     def _week_bar(self, week: int, path: str, params: Optional[Dict[str, object]] = None, heading: str = "h1") -> str:
         """Move in time the same way on every screen: back, forward, pick a week, or jump to the newest."""
-        first, last = self.store.week_range()
+        first, last = self._range()
         params = params or {}
 
         def url(w: int) -> str:
@@ -162,13 +181,16 @@ class App:
         listed = list(range(last, max(first, last - 155) - 1, -1))
         if week not in listed:
             listed.append(week)
-        options = "".join('<option value="%s"%s>%s (%s)</option>' % (weeks.code(w), " selected" if w == week else "", weeks.label(w), weeks.span(w)) for w in listed)
+        options = "".join('<option value="%s" data-href="%s"%s>%s (%s)</option>' % (weeks.code(w), url(w), " selected" if w == week else "", weeks.label(w), weeks.span(w)) for w in listed)
         hidden = "".join(f'<input type="hidden" name="{esc(k)}" value="{esc(str(v))}">' for k, v in params.items())
         newest = "" if week == last else f'<a class="btn ghost sm" href="{url(last)}">Newest week</a>'
-        return (f'<div class="weekbar"><div class="when-now">{step(week - 1, "‹", "Previous week")}<div><{heading} class="wk">{weeks.label(week)}</{heading}>'
-                f'<p class="sub">{weeks.span(week)}</p></div>{step(week + 1, "›", "Next week")}</div>'
-                f'<form class="jump" method="get" action="{path}">{hidden}<label for="jump">Go to week</label>'
-                f'<select id="jump" name="week" data-auto>{options}</select><button class="btn ghost sm" type="submit">Go</button>{newest}</form></div>')
+        head = (f'<div class="weekbar"><div class="when-now">{step(week - 1, "‹", "Previous week")}<div><{heading} class="wk">{weeks.label(week)}</{heading}>'
+                f'<p class="sub">{weeks.span(week)}</p></div>{step(week + 1, "›", "Next week")}</div>')
+        picker = f'<label for="jump">Go to week</label><select id="jump" name="week" data-auto>{options}</select>'
+        if self.readonly:   # no server to send a form to: the script follows the chosen week's link
+            return f'{head}<div class="jump">{picker}{newest}</div></div>'
+        return (f'{head}<form class="jump" method="get" action="{path}">{hidden}{picker}'
+                f'<button class="btn ghost sm" type="submit">Go</button>{newest}</form></div>')
 
     def _empty(self) -> str:
         return self.page("Start here", """

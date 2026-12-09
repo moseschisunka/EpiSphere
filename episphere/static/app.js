@@ -5,7 +5,11 @@
 
   // Week picker: go as soon as a week is chosen.
   document.querySelectorAll("select[data-auto]").forEach(function (select) {
-    select.addEventListener("change", function () { select.form.submit(); });
+    select.addEventListener("change", function () {
+      var href = select.options[select.selectedIndex].getAttribute("data-href");
+      if (href) window.location.href = href;
+      else if (select.form) select.form.submit();
+    });
   });
 
   // All units: find a unit by name, or show only the rows that need attention.
