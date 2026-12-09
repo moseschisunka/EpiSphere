@@ -24,7 +24,7 @@ A signal is a reason to check. It is not a declared outbreak.
 
 ## Try it in two minutes
 
-EpiSphere needs Python 3.9 or newer and nothing else. There is nothing to install, no database server, and no internet connection is needed once you have the files.
+EpiSphere needs Python 3.10 or newer and nothing else. There is nothing to install, no database server, and no internet connection is needed once you have the files.
 
 ```bash
 python -m episphere demo
@@ -116,7 +116,7 @@ A method that flags everything finds every outbreak. So each method is scored on
 python benchmark.py
 ```
 
-The behaviour is also pinned down by 73 automated tests, run on Python 3.9 to 3.13 on every change:
+The behaviour is also pinned down by 73 automated tests, run on Python 3.10 to 3.14 on every change:
 
 ```bash
 python -m pip install pytest
