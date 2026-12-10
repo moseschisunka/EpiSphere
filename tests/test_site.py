@@ -98,7 +98,8 @@ def test_the_browser_copy_carries_the_whole_program(site):
         assert name in names, name
     assert not any("__pycache__" in n or n.endswith(".db") for n in names)                # the program only: never anyone's reports
     html = (out / "try/index.html").read_text(encoding="utf-8")
-    assert 'name="episphere-runtime" content="https://cdn.jsdelivr.net/npm/pyodide@' in html and "are not sent anywhere" in html
+    assert 'name="episphere-runtime" content="https://cdn.jsdelivr.net/npm/pyodide@' in html and "Nothing you add is sent to us or to anyone else." in html
+    assert 'name="episphere-bytes" content="0"' in html and 'role="progressbar"' in html  # size unknown from a CDN: progress without a total
 
 
 def test_the_site_can_carry_its_own_copy_of_the_runtime(tmp_path):
@@ -109,7 +110,10 @@ def test_the_site_can_carry_its_own_copy_of_the_runtime(tmp_path):
         (runtime / name).write_bytes(b"x")
     Site(weeks_shown=1, last_week=LAST).build(tmp_path / "s", runtime=runtime)
     assert all((tmp_path / "s" / "runtime" / name).is_file() for name in RUNTIME_FILES)
-    assert 'name="episphere-runtime" content="../runtime/"' in (tmp_path / "s" / "try/index.html").read_text(encoding="utf-8")
+    html = (tmp_path / "s" / "try/index.html").read_text(encoding="utf-8")
+    assert 'name="episphere-runtime" content="../runtime/"' in html
+    fetched = sum(1 for name in RUNTIME_FILES if not name.endswith(".mjs")) + (tmp_path / "s" / "try/episphere.zip").stat().st_size
+    assert f'name="episphere-bytes" content="{fetched}"' in html                       # real progress while it downloads
 
 
 def test_the_command_writes_the_site(tmp_path, capsys):

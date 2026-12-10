@@ -187,16 +187,33 @@ In EpiSphere, <strong>Model checks</strong> tests those assumptions on your own 
 </body></html>"""
 
 
-def try_page(source: str, runtime: str) -> str:
-    """The page that starts EpiSphere inside the visitor's browser."""
+def try_page(source: str, runtime: str, expected: int = 0, total: int = 0) -> str:
+    """The page that starts EpiSphere inside the visitor's browser.
+
+    `expected` is how many bytes the browser fetches to start it, so the page can show real progress; 0 if unknown.
+    `total` also counts the two script modules it imports, for the size it states."""
+    size = f"About {round(total / 1e6)} MB" if total else "About 14 MB"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Starting EpiSphere</title>
 <meta name="description" content="EpiSphere on your own weekly counts, running inside your browser. Your reports stay on your computer.">
 <meta name="episphere-runtime" content="{esc(runtime)}"><meta name="episphere-package" content="episphere.zip"><meta name="episphere-source" content="{esc(source)}#readme">
+<meta name="episphere-bytes" content="{int(expected)}">
 <link rel="stylesheet" href="../static/style.css"></head>
-<body><div id="app"><main id="main" class="wrap starting"><h1>Starting EpiSphere</h1>
-<p class="lede" id="starting">One moment.</p>
+<body><div id="app"><main id="main" class="wrap starting"><div class="boot">
+<p class="kicker">EpiSphere on your own reports</p>
+<h1>Opening EpiSphere in your browser</h1>
+<p class="lede" id="starting" role="status">One moment.</p>
+<div class="meter" id="meter" role="progressbar" aria-label="Downloading EpiSphere" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
+<p class="small" id="bytes" aria-hidden="true"></p>
+<ol class="boot-steps">
+<li data-step="fetch"><span class="tick" aria-hidden="true"></span><span><strong>Download the program</strong>{size}, the first time only. After that your browser keeps it.</span></li>
+<li data-step="start"><span class="tick" aria-hidden="true"></span><span><strong>Start it inside this browser</strong>It runs here, on this computer. There is no server behind it.</span></li>
+<li data-step="open"><span class="tick" aria-hidden="true"></span><span><strong>Open your reports</strong>From this browser's own storage, if you added any before.</span></li>
+</ol>
+<p class="promise"><strong>Your reports stay on this computer.</strong> Nothing you add is sent to us or to anyone else.</p>
+<p class="small slow" id="slow" hidden>This can take a few minutes on a slow connection. Keep this page open.</p>
+<p class="small">While you wait, you can <a href="../demo/" target="_blank" rel="noopener">open the demonstration in a new tab</a>. It uses made-up data.</p>
 <noscript><p>This page needs scripts switched on, because EpiSphere runs inside your browser here. You can also <a href="{esc(source)}#readme">run it on your own computer</a>.</p></noscript>
-<p class="small">EpiSphere is starting inside your browser. Your reports will be kept on this computer and are not sent anywhere.</p></main></div>
+</div></main></div>
 <script src="../static/app.js"></script><script type="module" src="../static/browser.js"></script></body></html>"""

@@ -167,7 +167,8 @@ class App:
         elif self.inbrowser:
             demo = ('<aside class="demo own" aria-label="Where your reports are kept"><strong>Your reports stay on this computer.</strong> This copy of EpiSphere runs inside your browser. '
                     'Nothing you add is sent to us or to anyone else. <span class="own-actions"><a href="../#tell-us">Tell us how it went</a>'
-                    '<button type="button" data-own="save">Save a copy of my reports</button><button type="button" data-own="forget">Remove my reports from this browser</button></span></aside>')
+                    + ('<button type="button" data-own="save">Save a copy of my reports</button><button type="button" data-own="forget">Remove my reports from this browser</button>'
+                       if self.store.has_data() else "") + '</span></aside>')
         elif self.store.get("demo") == "1":
             demo = ('<aside class="demo" aria-label="Demonstration data"><strong>Demonstration data.</strong> Every unit and number here is made up, to show how EpiSphere works. '
                     'Start a real file with <code>python -m episphere serve --db mydistrict.db</code>.</aside>')
@@ -228,14 +229,23 @@ class App:
 
     def _empty(self) -> str:
         if self.inbrowser:
-            first = '<p class="small">To see it working first, open <a href="../demo/">the demonstration</a>, which uses made-up data.</p>'
+            buttons = '<a class="btn" href="/add">Add weekly reports</a> <a class="btn ghost" href="../demo/">See the demonstration first</a>'
+            first = ""
         else:
+            buttons = '<a class="btn" href="/add">Add weekly reports</a> <a class="btn ghost" href="/how">How it works</a>'
             first = ('<p class="small">To see it working first, stop this program and run <code>python -m episphere demo</code>, '
                      'which fills a separate file with made-up data.</p>')
         return self.page("Start here", f"""
-<section class="empty"><h1>No reports yet</h1>
-<p class="lede">EpiSphere answers one question each week: which of this week's counts need a call? To begin, give it your weekly counts.</p>
-<p><a class="btn" href="/add">Add weekly reports</a> <a class="btn ghost" href="/how">How it works</a></p>
+<section class="empty welcome"><p class="kicker">No reports yet</p>
+<h1>See which of this week's counts need a call</h1>
+<p class="lede">Give EpiSphere your weekly counts. It learns what is usual for each unit and disease at each time of year, and shows you the few counts that are not.</p>
+<p class="btn-row">{buttons}</p>
+<p class="small">No file at hand? <a href="/example.csv">Download an example file</a> to see the layout. Its counts are made up.</p>
+<ol class="steps3" aria-label="How it works">
+<li><span class="n" aria-hidden="true">1</span><div><h2>Bring your weekly counts</h2><p>One row for each unit, disease and week, from DHIS2 or a sheet saved as CSV. Two years or more works best.</p></div></li>
+<li><span class="n" aria-hidden="true">2</span><div><h2>Check what it read</h2><p>You see every row it will save, and every row it refused and why. Nothing is saved until you agree.</p></div></li>
+<li><span class="n" aria-hidden="true">3</span><div><h2>See this week's signals</h2><p>Each signal comes with its two-year chart and what to check before you call.</p></div></li>
+</ol>
 {first}</section>""")
 
     # ------------------------------------------------------------ this week

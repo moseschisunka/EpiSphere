@@ -18,7 +18,8 @@ def test_it_starts_empty_and_says_where_the_reports_are_kept(tmp_path):
     assert status == 200 and kind.startswith("text/html")
     assert "No reports yet" in html and "Your reports stay on this computer." in html and "Nothing you add is sent" in html
     assert "python -m episphere demo" not in html and 'href="../demo/"' in html      # no command line in a browser
-    assert 'data-own="save"' in html and 'data-own="forget"' in html and 'href="../#tell-us"' in html
+    assert 'href="../#tell-us"' in html and "Add weekly reports" in html and 'href="/example.csv"' in html
+    assert 'data-own="save"' not in html and 'data-own="forget"' not in html            # nothing to save or remove yet
 
 
 def test_a_file_can_be_added_and_the_week_read(tmp_path):
@@ -43,6 +44,7 @@ def test_a_file_can_be_added_and_the_week_read(tmp_path):
     html = page.decode()
     assert status == 200 and 'id="signals"' in html and "<select" in html and "<form class=\"jump\"" not in html
     assert "Demonstration data." not in html                                          # their own reports are never labelled as made up
+    assert 'data-own="save"' in html and 'data-own="forget"' in html                  # now there is something to save or remove
 
 
 def test_a_form_without_the_token_is_refused(tmp_path):

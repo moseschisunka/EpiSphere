@@ -150,8 +150,12 @@ class Site:
             for name in RUNTIME_FILES:
                 done[f"runtime/{name}"] = (Path(runtime) / name).read_bytes()
         where = "../runtime/" if runtime is not None else f"https://cdn.jsdelivr.net/npm/pyodide@{RUNTIME}/"
-        done["try/index.html"] = landing.try_page(SOURCE, where).encode("utf-8")
         done["try/episphere.zip"] = self.package()
+        # What the browser fetches to start (the two script modules it imports are not counted): shown as progress.
+        fetched = sum(len(done[f"runtime/{name}"]) for name in RUNTIME_FILES if not name.endswith(".mjs")) if runtime is not None else 0
+        expected = fetched + len(done["try/episphere.zip"]) if fetched else 0
+        total = sum(len(done[f"runtime/{name}"]) for name in RUNTIME_FILES) + len(done["try/episphere.zip"]) if fetched else 0
+        done["try/index.html"] = landing.try_page(SOURCE, where, expected, total).encode("utf-8")
 
         missing = self.app.page("Page not found", '<h1>Page not found</h1><p>There is nothing at this address. <a href="/">Go to the demonstration</a>.</p>'
                                 '<p>Links to the demonstration made before December 2026 lack <code>demo/</code> in the address; '

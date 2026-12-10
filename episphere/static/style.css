@@ -315,6 +315,49 @@ button:disabled, .btn:disabled { opacity: .45; cursor: not-allowed; }
 .starting { padding-top: 12vh; text-align: center; }
 .starting .lede { margin-left: auto; margin-right: auto; }
 .starting > * + * { margin-top: 14px; }
+
+/* Starting the copy that runs in the browser */
+.starting:has(.boot) { padding-top: 6vh; padding-bottom: 8vh; text-align: left; }
+.boot { max-width: 620px; margin: 0 auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 30px 28px; box-shadow: var(--shadow); }
+.boot > * + * { margin-top: 14px; }
+.boot .lede { margin-left: 0; font-weight: 600; }
+.meter { height: 8px; border-radius: 999px; background: var(--band); overflow: hidden; margin-top: 18px; }
+.meter > span { display: block; height: 100%; width: 0; background: var(--series); border-radius: inherit; }
+.meter.unknown > span { width: 35%; }
+#bytes { margin-top: 6px; font-variant-numeric: tabular-nums; min-height: 1.3em; }
+.boot-steps { list-style: none; display: grid; gap: 12px; margin-top: 18px; }
+.boot-steps li { display: flex; gap: 12px; align-items: flex-start; color: var(--ink-2); }
+.boot-steps li strong { display: block; color: inherit; }
+.boot-steps li.now, .boot-steps li.done { color: var(--ink); }
+.boot-steps .tick { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--axis); position: relative; }
+.boot-steps li.now .tick { border-color: var(--series); border-right-color: transparent; }
+.boot-steps li.done .tick { border-color: var(--good); background: var(--good); }
+.boot-steps li.done .tick::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.promise { background: var(--good-tint); border-left: 3px solid var(--good); border-radius: 6px; padding: 10px 14px; font-size: .95rem; }
+.slow { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .meter > span { transition: width .25s ease-out; }
+  .meter.unknown > span { animation: sweep 1.4s ease-in-out infinite; }
+  .boot-steps li.now .tick { animation: spin .9s linear infinite; }
+}
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* The first screen, before any report is added */
+.welcome { padding: 34px 30px; }
+.welcome h1 { max-width: 22ch; }
+.welcome .btn-row { margin-top: 24px; }
+.welcome .btn-row + .small { margin-top: 10px; }
+.welcome .steps3 { margin-top: 30px; }
+.welcome .steps3 li { background: var(--page); }
+.welcome .steps3 h2 { font-size: 1.05rem; }
+.welcome .steps3 p { color: var(--ink-2); margin-top: 4px; }
+@media (max-width: 860px) {
+  .welcome { padding: 26px 20px; }
+  .welcome .steps3 { gap: 10px; }
+  .welcome .steps3 li { flex-direction: row; align-items: flex-start; gap: 14px; padding: 14px; }
+  .welcome .steps3 .n { flex: none; width: 28px; height: 28px; font-size: .9rem; }
+}
 html.working { cursor: progress; }
 main:focus { outline: none; }
 

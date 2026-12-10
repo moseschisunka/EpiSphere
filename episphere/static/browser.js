@@ -170,6 +170,73 @@ async function forget() {
   location.href = location.pathname;
 }
 
+// Progress while starting: which step is under way, and how much of the program has arrived.
+function progress() {
+  const steps = [...document.querySelectorAll(".boot-steps li")];
+  const meter = document.getElementById("meter"), bytes = document.getElementById("bytes"), slow = document.getElementById("slow");
+  const expected = Number(setting("bytes")) || 0;
+  const slowTimer = setTimeout(() => { if (slow) slow.hidden = false; }, 15000);
+  const mb = (n) => (n / 1e6).toFixed(1);
+  let got = 0;
+  return {
+    step(name) {
+      let past = true;
+      for (const li of steps) {
+        const now = li.dataset.step === name;
+        if (now) past = false;
+        li.className = now ? "now" : past ? "done" : "";
+        if (now) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      }
+    },
+    bytes(n) {
+      got += n;
+      if (!meter) return;
+      meter.hidden = false;
+      if (expected) {
+        const pct = Math.min(99, Math.round((100 * got) / expected));
+        meter.firstElementChild.style.width = pct + "%";
+        meter.setAttribute("aria-valuenow", String(pct));
+        bytes.textContent = `${pct}% downloaded`;
+      } else {
+        meter.classList.add("unknown");
+        meter.removeAttribute("aria-valuenow");
+        bytes.textContent = `${mb(got)} MB received`;
+      }
+    },
+    finish() {
+      clearTimeout(slowTimer);
+      if (meter) { meter.firstElementChild.style.width = "100%"; meter.setAttribute("aria-valuenow", "100"); }
+      steps.forEach((li) => { li.className = "done"; li.removeAttribute("aria-current"); });
+    },
+  };
+}
+
+// Count the bytes of the program's own files as they arrive. Only those requests are watched,
+// and only while EpiSphere starts; the original fetch is put back afterwards.
+function watchDownloads(prefixes, onBytes) {
+  const real = window.fetch;
+  window.fetch = async (input, init) => {
+    const res = await real(input, init);
+    const url = new URL(input instanceof Request ? input.url : String(input), location.href).href;
+    if (!res.ok || !res.body || !prefixes.some((p) => url.startsWith(p))) return res;
+    const reader = res.body.getReader();
+    const counted = new ReadableStream({
+      async pull(out) {
+        const { done, value } = await reader.read();
+        if (done) { out.close(); return; }
+        onBytes(value.byteLength);
+        out.enqueue(value);
+      },
+      cancel(why) { return reader.cancel(why); },
+    });
+    const headers = new Headers(res.headers);
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+    return new Response(counted, { status: res.status, statusText: res.statusText, headers });
+  };
+  return () => { window.fetch = real; };
+}
+
 async function start() {
   if (typeof WebAssembly !== "object" || !window.indexedDB) {
     note("This browser cannot run EpiSphere", "It is too old, or it is in a private mode that blocks storage. Try a current version of Chrome, Edge, Firefox or Safari, or run EpiSphere on your own computer.", link("How to get it", setting("source")));
@@ -190,20 +257,33 @@ async function start() {
   }
   const step = document.getElementById("starting");
   const say = (text) => { if (step) step.textContent = text; };
+  const shown = progress();
+  const runtime = new URL(setting("runtime"), location.href).href, pkg = new URL(setting("package"), location.href).href;
+  const unwatch = watchDownloads([runtime, pkg], (n) => shown.bytes(n));
   try {
-    say("Fetching the program. The first time this is about 13 MB; after that your browser keeps it.");
-    const { loadPyodide } = await import(new URL(setting("runtime") + "pyodide.mjs", location.href).href);
-    py = await loadPyodide({ indexURL: new URL(setting("runtime"), location.href).href });
-    const pack = await fetch(setting("package"), { cache: "no-cache" });
-    if (!pack.ok) throw new Error("the program could not be fetched");
-    py.unpackArchive(await pack.arrayBuffer(), "zip", { extractDir: "/episphere" });
+    say("Downloading the program.");
+    shown.step("fetch");
+    const packing = fetch(pkg, { cache: "no-cache" }).then((r) => {
+      if (!r.ok) throw new Error("the program could not be fetched");
+      return r.arrayBuffer();
+    });
+    packing.catch(() => {});   // a failure is reported where it is awaited
+    const { loadPyodide } = await import(runtime + "pyodide.mjs");
+    py = await loadPyodide({ indexURL: runtime });
+    say("Starting it inside this browser.");
+    shown.step("start");
+    py.unpackArchive(await packing, "zip", { extractDir: "/episphere" });
+    unwatch();
     say("Opening your reports.");
+    shown.step("open");
     py.FS.mkdirTree("/data");
     py.FS.mount(py.FS.filesystems.IDBFS, {}, "/data");
     await new Promise((done, fail) => py.FS.syncfs(true, (err) => (err ? fail(err) : done())));
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     session = py.runPython(`import sys\nsys.path.insert(0, "/episphere")\nfrom episphere.inbrowser import Session\nSession("${FILE}")`);
+    shown.finish();
   } catch (err) {
+    unwatch();
     console.error(err);
     note("EpiSphere could not start", "The program could not be loaded. Check your connection and reload the page. If it keeps happening, run EpiSphere on your own computer instead.", link("How to get it", setting("source")));
     return;
