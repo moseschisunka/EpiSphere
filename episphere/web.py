@@ -22,6 +22,7 @@ from .store import OUTCOMES, Store
 
 STATIC = Path(__file__).parent / "static"
 SOURCE = "https://github.com/moseschisunka/EpiSphere"
+EVIDENCE = "https://moseschisunka.github.io/EpiSphere/evidence/"   # the methods, protocols and results as pages
 MAX_UPLOAD = 12 * 1024 * 1024
 STATE_CLASS = {"new": "new", "checking": "checking", "real": "real", "not_real": "closed"}
 STATE_LABEL = {"new": "New", **OUTCOMES}
@@ -517,29 +518,39 @@ class App:
             b = self.store.batch(int(query["done"]))
             if b and b["status"] == "applied":
                 s = json.loads(b["summary"])
-                done = (f'<div class="notice good" role="status"><strong>Saved.</strong> {plural(s["new"], "new count")}, {plural(s["changed"], "correction")} '
-                        f'and {s["same"]:,} already held. <a href="/">Go to this week</a>.</div>')
+                done = (f'<section class="done-card" role="status"><span class="done-tick" aria-hidden="true"></span>'
+                        f'<div><h2><strong>Saved.</strong> {esc(b["filename"] or "Your file")} is added</h2>'
+                        f'<p>{plural(s["new"], "new count")}, {plural(s["changed"], "correction")} and {s["same"]:,} already held. '
+                        f'EpiSphere has worked out what is usual for every unit and disease again.</p></div>'
+                        f'<p class="btn-row"><a class="btn" href="/">See this week\'s signals</a><a class="btn ghost" href="#file">Add another file</a></p></section>')
         recent = "".join(f'<tr><td>{esc(b["at"][:16].replace("T", " "))} UTC</td><td>{esc(b["filename"] or "pasted")}</td>'
                          f'<td class="num">{json.loads(b["summary"]).get("new", 0):,}</td><td class="num">{json.loads(b["summary"]).get("changed", 0):,}</td></tr>' for b in self.store.batches())
         history = (f'<section class="block"><div class="block-head"><h2>Files added so far</h2></div><div tabindex="0" class="table-wrap"><table><thead><tr><th>When</th><th>File</th>'
                    f'<th class="num">New counts</th><th class="num">Corrections</th></tr></thead><tbody>{recent}</tbody></table></div></section>') if recent else ""
         zero = ("If a unit sent a report for a week but a disease is missing from it, that is read as zero cases."
                 if self.store.blanks_are_zero else "A disease missing from a unit's report is read as not reported.")
+        icon = ('<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+                '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9 14 3-3 3 3"/></svg>')
         body = f"""<h1>Add weekly reports</h1>{self._steps(3 if done else 1)}{done}
-<section class="reading"><div class="says"><p class="kicker">In plain words</p>
-<p>Give EpiSphere a table with one count on each row: the unit, the disease, the week and the number of cases.</p>
-<p>You will see exactly what will be saved, and what was refused and why, before anything changes.</p></div>
-<div class="howto"><p class="kicker">Rules it keeps</p><p>A row it cannot read is refused, never guessed. A blank count means no report, not zero. {zero} You can change that in <a href="/settings">Settings</a>.</p></div></section>
-<section class="block two"><form method="post" action="/add" enctype="multipart/form-data" class="upload"><input type="hidden" name="token" value="{self.token}">
-<h2>Choose a file</h2><label for="file">A CSV file, such as an export from DHIS2 or a sheet saved as CSV</label>
-<input id="file" type="file" name="file" accept=".csv,.txt,text/csv" required><button class="btn" type="submit">Check this file</button>
-<p class="small">Nothing is saved at this step. Files up to 12 MB.</p></form>
+<section class="block two add-main"><form method="post" action="/add" enctype="multipart/form-data" class="upload"><input type="hidden" name="token" value="{self.token}">
+<h2>{"Add another file" if done else "Choose your file"}</h2>
+<input id="file" class="drop-input" type="file" name="file" accept=".csv,.txt,text/csv" required aria-describedby="file-help">
+<label class="drop" for="file"><span class="drop-icon" aria-hidden="true">{icon}</span>
+<span class="drop-main"><span class="drop-hint">Drop your CSV file here, or </span><span class="drop-pick">choose a file</span></span>
+<span class="drop-sub" id="file-help">An export from DHIS2, or a sheet saved as CSV. Up to 12 MB.</span>
+<span class="drop-file" data-file hidden></span></label>
+<button class="btn" type="submit">Check this file</button>
+<p class="small">Nothing is saved at this step. You will see what the file holds, and what was refused and why, first.</p></form>
 <div><h2>What the file should look like</h2><div tabindex="0" class="table-wrap"><table class="example"><thead><tr><th>unit</th><th>disease</th><th>week</th><th>cases</th></tr></thead>
 <tbody><tr><td>Chanda Clinic</td><td>Malaria</td><td>2026W48</td><td>41</td></tr><tr><td>Chanda Clinic</td><td>Measles</td><td>2026W48</td><td>0</td></tr>
 <tr><td>Mwila Health Post</td><td>Malaria</td><td>2026W48</td><td>17</td></tr></tbody></table></div>
-<p class="small">Columns can be in any order. These names also work: facility, organisation unit; data element; period, date; value, count.
+<p class="small">One count on each row. Columns can be in any order. These names also work: facility, organisation unit; data element; period, date; value, count.
 A week can be written 2026W48, 2026-W48 or as any date in that week, such as 2026-11-23.</p>
-<p class="small"><a href="/example.csv">Download an example file</a>. Its counts are made up: use it to try this screen, or to copy the layout.</p></div></section>{history}"""
+<p class="small"><a href="/example.csv">Download an example file</a>. Its counts are made up: use it to try this screen, or to copy the layout.</p></div></section>
+<section class="reading"><div class="says"><p class="kicker">In plain words</p>
+<p>Give EpiSphere a table with one count on each row: the unit, the disease, the week and the number of cases.</p>
+<p>You will see exactly what will be saved, and what was refused and why, before anything changes.</p></div>
+<div class="howto"><p class="kicker">Rules it keeps</p><p>A row it cannot read is refused, never guessed. A blank count means no report, not zero. {zero} You can change that in <a href="/settings">Settings</a>.</p></div></section>{history}"""
         return self.page("Add reports", body, "add")
 
     def _steps(self, now: int) -> str:
@@ -588,7 +599,8 @@ A week can be written 2026W48, 2026-W48 or as any date in that week, such as 202
 <div class="tile"><p class="label">Already held</p><p class="value">{p["same"]:,}</p><p class="note">same as before, nothing to do</p></div>
 <div class="tile {'alert' if p["refused"] else ''}"><p class="label">Refused</p><p class="value">{p["refused"]:,}</p><p class="note">{plural(p["blanks"], "blank count")} read as no report</p></div></div>
 <div class="btn-row">{buttons}<form method="post" action="/add/discard"><input type="hidden" name="token" value="{self.token}"><input type="hidden" name="batch" value="{bid}">
-<button class="btn ghost" type="submit">Discard</button></form></div>{names}{refused}"""
+<button class="btn ghost" type="submit">Discard</button></form></div>
+<p class="small">Saving adds the new counts and corrections; each old value is kept on record. Discarding leaves everything as it was.</p>{names}{refused}"""
         return self.page("Check before saving", body, "add")
 
     def add_apply(self, query, form):
@@ -695,7 +707,7 @@ EpiSphere compares it with what is usual for all of those weeks together. The <a
 <p class="checks-summary"><strong>{esc(summary)}</strong></p>
 <p class="small">With thousands of weeks a statistical test detects departures too small to matter. So each verdict weighs the test and the size of the departure:
 <strong>Holds</strong> (the test finds nothing), <strong>Small departure</strong> (the test finds something, but within the stated margin) or <strong>Does not hold</strong>.
-The full reasoning and references are in <a href="{SOURCE}/blob/main/METHODS.md">METHODS.md</a>.</p>
+The full reasoning and references are in <a href="{EVIDENCE}methods/">the methods</a>.</p>
 <div class="checks-list">{cards}</div>"""
         return self.page("Model checks", body, "checks")
 

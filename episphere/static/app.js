@@ -37,6 +37,33 @@
       needs.addEventListener("change", apply);
     }
 
+    // Add reports: drop a file on the box, and see which file was chosen.
+    document.querySelectorAll(".drop-input").forEach(function (input) {
+      var zone = document.querySelector('label.drop[for="' + input.id + '"]'), shown = zone && zone.querySelector("[data-file]");
+      if (!zone || !shown) return;
+      var say = function () {
+        var f = input.files && input.files[0];
+        zone.classList.toggle("has-file", Boolean(f));
+        shown.hidden = !f;
+        shown.textContent = f ? "Chosen: " + f.name + " (" + (f.size < 1e6 ? Math.max(1, Math.round(f.size / 1e3)) + " KB" : (f.size / 1e6).toFixed(1) + " MB") + ")" : "";
+      };
+      input.addEventListener("change", say);
+      ["dragenter", "dragover"].forEach(function (name) {
+        zone.addEventListener(name, function (e) { e.preventDefault(); zone.classList.add("over"); });
+      });
+      ["dragleave", "drop"].forEach(function (name) {
+        zone.addEventListener(name, function () { zone.classList.remove("over"); });
+      });
+      zone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          input.files = e.dataTransfer.files;
+          say();
+        }
+      });
+      say();
+    });
+
     // Weekly chart: detail on hover or touch.
     tip = document.getElementById("tip");
     if (!tip) return;

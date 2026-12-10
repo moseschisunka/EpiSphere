@@ -46,8 +46,8 @@ def _trials(evidence: dict) -> str:
         return ""
     return (f'<h3 class="trials-head">Tested against the methods health agencies use</h3>'
             f'<p>{esc(evidence.get("intro", ""))}</p><div class="stats three">{items}</div>'
-            f'<p class="small">{esc(evidence.get("note", ""))} <a href="{SOURCE}/blob/main/research/results/trials.md">All trial results</a> · '
-            f'<a href="{SOURCE}/blob/main/research/TRIALS.md">The protocol, written before the trials ran</a>.</p>')
+            f'<p class="small">{esc(evidence.get("note", ""))} <a href="evidence/trial-results/">All trial results</a> · '
+            f'<a href="evidence/trial-protocol/">The protocol, written before the trials ran</a>.</p>')
 
 
 def page(store: Store, week: int, link: Callable[[str], str]) -> str:
@@ -83,7 +83,7 @@ def page(store: Store, week: int, link: Callable[[str], str]) -> str:
 <body class="land"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="./"><span class="dot" aria-hidden="true"></span>EpiSphere</a>
 <nav aria-label="Main"><div class="menu"><a href="#how">How it works</a><a href="#proof">Does it work?</a><a href="#tell-us">Tell us</a></div>
-<div class="menu more"><a href="{demo}">Demonstration</a><a href="{SOURCE}">Source code</a></div></nav></div></header>
+<div class="menu more"><a href="{demo}">Demonstration</a><a href="evidence/">Evidence</a><a href="{SOURCE}#readme">Download</a></div></nav></div></header>
 <main id="main">
 
 <section class="hero"><div class="wrap hero-grid">
@@ -141,10 +141,10 @@ def page(store: Store, week: int, link: Callable[[str], str]) -> str:
 <div><strong>{esc(ours["district"])}</strong><span>false flags a week across a district. The common rule gave {esc(common["district"])}.</span></div></div>
 <figure class="figure-card" tabindex="0"><figcaption>False flags a week for an officer watching 20 units and 10 diseases. Fewer is better: each one is a call that finds nothing.</figcaption>{bars}</figure>
 <p class="small">Tested on simulated reports. The common rule is the mean plus two standard deviations of the last eight weeks.
-<a href="{SOURCE}/blob/main/BENCHMARK.md">Read the full test record</a>.</p>
+<a href="evidence/benchmark/">Read the full test record</a>.</p>
 {trials}
-<div class="on-trial"><span class="trial-mark">On trial</span><p>So far EpiSphere has been tested on simulated reports only. Testing on real reports, with partners, follows <a href="{SOURCE}/blob/main/research/PARTNER_TRIAL.md">a protocol frozen before any data are seen</a>. Until a body outside the task force confirms the results, treat them as promising, not proven.
-Every step of the method, the published model it comes from, its assumptions and the tests for them are in <a href="{SOURCE}/blob/main/METHODS.md">the methods</a>.
+<div class="on-trial"><span class="trial-mark">On trial</span><p>So far EpiSphere has been tested on simulated reports only. Testing on real reports, with partners, follows <a href="evidence/partner-trial/">a protocol frozen before any data are seen</a>. Until a body outside the task force confirms the results, treat them as promising, not proven.
+Every step of the method, the published model it comes from, its assumptions and the tests for them are in <a href="evidence/methods/">the methods</a>.
 In EpiSphere, <strong>Model checks</strong> tests those assumptions on your own reports.</p></div>
 </div></section>
 
@@ -165,18 +165,18 @@ In EpiSphere, <strong>Model checks</strong> tests those assumptions on your own 
 <div><h3>Prefer to keep it on one computer, offline?</h3>
 <p>EpiSphere needs Python 3.10 or newer and nothing else. Download the code, then run:</p>
 <pre tabindex="0"><code>python -m episphere serve --db mydistrict.db</code></pre>
-<p class="small"><a href="{SOURCE}#readme">How to get it and use it</a></p></div>
+<p class="small"><a href="{SOURCE}#readme">Download it to run on your own computer</a></p></div>
 </div></section>
 
 <section class="wrap tell" id="tell-us"><p class="kicker">We need your help</p><h2>Try it on your own data. Then tell us.</h2>
 <p class="lede">EpiSphere gets better only when the people who do this work tell us what happened. After you try it on your own counts, tell us three things.</p>
 <ol class="asks">{questions}</ol>
-<p class="btn-row"><a class="btn" href="try/">Try it on your own data</a><a class="btn ghost" href="{TELL_US}">Tell us how it went</a><a class="btn ghost" href="{SOURCE}/issues/new/choose">Report it on GitHub</a></p>
+<p class="btn-row"><a class="btn" href="try/">Try it on your own data</a><a class="btn ghost" href="{TELL_US}">Tell us how it went</a></p>
 <p class="small">Please tell us in words. Do not send patient details.</p></section>
 
 <section class="band" id="pilot"><div class="wrap split">
 <div><p class="kicker">For health offices, agencies and partners</p><h2>Use it in your district, with our help</h2>
-<p>Ask for help setting EpiSphere up on a few years of your weekly counts, or join a partner trial: we compare its signals with what the district already knows and publish what it found and what it missed. Partner trials are how EpiSphere stops being "on trial". <a href="{SOURCE}/blob/main/research/PARTNER_TRIAL.md">Read the partner trial protocol</a>: what we compare, how outbreaks are known, and how your data stay with you.</p></div>
+<p>Ask for help setting EpiSphere up on a few years of your weekly counts, or join a partner trial: we compare its signals with what the district already knows and publish what it found and what it missed. Partner trials are how EpiSphere stops being "on trial". <a href="evidence/partner-trial/">Read the partner trial protocol</a>: what we compare, how outbreaks are known, and how your data stay with you.</p></div>
 <p class="btn-row"><a class="btn" href="{PILOT}">Ask for help or join a trial</a></p>
 </div></section>
 

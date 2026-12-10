@@ -151,6 +151,8 @@ class Site:
                 done[f"runtime/{name}"] = (Path(runtime) / name).read_bytes()
         where = "../runtime/" if runtime is not None else f"https://cdn.jsdelivr.net/npm/pyodide@{RUNTIME}/"
         done["try/episphere.zip"] = self.package()
+        from . import docs
+        done.update(docs.pages())       # the methods, protocols and results as readable pages
         # What the browser fetches to start (the two script modules it imports are not counted): shown as progress.
         fetched = sum(len(done[f"runtime/{name}"]) for name in RUNTIME_FILES if not name.endswith(".mjs")) if runtime is not None else 0
         expected = fetched + len(done["try/episphere.zip"]) if fetched else 0

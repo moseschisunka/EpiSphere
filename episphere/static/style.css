@@ -457,3 +457,77 @@ main:focus { outline: none; }
 @media (max-width: 720px) { .stats.three { grid-template-columns: 1fr; } .on-trial { flex-direction: column; } }
 .muted { color: var(--ink-2); }
 .verdict .how { margin-top: 10px; font-size: .92rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+
+/* The evidence documents as pages */
+.doc-wrap { padding-top: 28px; padding-bottom: 56px; }
+.doc-page main > * + * { margin-top: 0; }
+.crumbs { font-size: .9rem; color: var(--ink-2); margin-bottom: 18px; }
+.doc-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 40px; align-items: start; }
+.doc-side { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; font-size: .92rem; display: grid; gap: 22px; }
+.toc summary, .toc-head { font-weight: 700; cursor: pointer; }
+.toc-head { cursor: default; }
+.toc.narrow, .side-more.narrow { display: none; }
+.toc.narrow { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; }
+.toc ol { list-style: none; margin-top: 10px; display: grid; gap: 6px; padding-left: 0; }
+.toc a { color: var(--ink-2); text-decoration: none; display: block; line-height: 1.35; }
+.toc a:hover { color: var(--ink); text-decoration: underline; }
+.side-more ul { list-style: none; padding: 0; display: grid; gap: 6px; margin-bottom: 10px; }
+.doc { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 32px 36px; min-width: 0; }
+.doc h1 { font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem); max-width: none; margin-bottom: 16px; }
+.doc .on-trial { margin: 4px 0 26px; }
+.doc h2 { font-size: 1.45rem; max-width: none; margin: 38px 0 12px; padding-top: 18px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+.doc h3 { font-size: 1.1rem; margin: 26px 0 8px; scroll-margin-top: 16px; }
+.doc h4 { font-size: 1rem; margin: 20px 0 6px; }
+.doc p, .doc ul, .doc ol { max-width: 74ch; margin-top: 10px; }
+.doc ul, .doc ol { padding-left: 1.4em; }
+.doc li + li { margin-top: 6px; }
+.doc li > ul, .doc li > ol { margin-top: 6px; }
+.doc p.eq { background: var(--hover); border-radius: 8px; padding: 10px 14px; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: 1.06rem; overflow-x: auto; }
+.doc .table-wrap { margin: 14px 0 6px; border: 1px solid var(--rule); border-radius: 10px; overflow-x: auto; }
+.doc table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+.doc thead th { background: var(--page); font-weight: 700; white-space: nowrap; }
+.doc tbody tr:last-child td { border-bottom: 0; }
+.doc td.num, .doc th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.doc hr { border: 0; border-top: 1px solid var(--rule); margin: 28px 0; }
+.doc-cards { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 24px 0 18px; }
+.doc-card { display: flex; flex-direction: column; gap: 6px; height: 100%; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 20px; text-decoration: none; }
+.doc-card strong { font-size: 1.1rem; }
+.doc-card span { color: var(--ink-2); }
+.doc-card:hover { border-color: var(--axis); }
+.doc-card:hover strong { text-decoration: underline; }
+@media (max-width: 900px) {
+  .doc-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .doc-side { position: static; max-height: none; }
+  .toc.wide, .side-more.wide { display: none; }
+  .toc.narrow, .side-more.narrow { display: block; }
+  .doc { padding: 22px 18px; }
+  .doc-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media print { .doc-side, .top, .foot { display: none; } .doc { border: 0; padding: 0; } }
+
+/* Add reports: the file box, and the card once a file is saved */
+.add-main { margin-top: 18px; }
+.add-main + .reading { margin-top: 18px; }
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; min-height: 190px;
+  padding: 24px 18px; border: 2px dashed var(--axis); border-radius: 12px; background: var(--page); cursor: pointer; }
+.drop:hover, .drop.over { border-color: var(--series); background: var(--hover); }
+.drop-icon { color: var(--series); }
+.drop-main { font-weight: 600; font-size: 1.05rem; }
+.drop-pick { color: var(--ink); text-decoration: underline; text-decoration-color: var(--series); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.drop-sub { color: var(--ink-2); font-size: .9rem; }
+.drop-file { margin-top: 6px; font-weight: 600; background: var(--good-tint); border: 1px solid var(--good); border-radius: 999px; padding: 4px 12px; overflow-wrap: anywhere; }
+.drop.has-file { border-style: solid; border-color: var(--good); }
+.js .drop-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.js .drop-input:focus-visible + .drop { outline: 3px solid var(--focus); outline-offset: 2px; }
+html:not(.js) .drop { min-height: 0; cursor: default; }
+@media (pointer: coarse) { .drop-hint { display: none; } .drop-pick { text-transform: capitalize; } }
+.done-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px 18px; align-items: center; margin-top: 20px;
+  background: var(--good-tint); border: 1px solid var(--good); border-radius: 14px; padding: 20px 22px; }
+.done-card h2 { font-size: 1.2rem; }
+.done-card h2 strong { color: var(--good); }
+.done-card p { margin-top: 4px; }
+.done-card .btn-row { margin: 0; }
+.done-tick { width: 40px; height: 40px; border-radius: 50%; background: var(--good); position: relative; }
+.done-tick::after { content: ""; position: absolute; left: 14px; top: 8px; width: 9px; height: 17px; border: solid var(--surface); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+@media (max-width: 760px) { .done-card { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; } .done-tick { width: 32px; height: 32px; } .done-tick::after { left: 11px; top: 6px; width: 7px; height: 14px; } }
