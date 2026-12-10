@@ -52,3 +52,23 @@ def test_every_document_becomes_a_clean_page():
         assert "On trial" in text, name
         github = set(re.findall(r'href="(https://github\.com[^"]*)"', text))
         assert github <= {docs.SOURCE, docs.SOURCE + "#readme"}, (name, github)                           # GitHub only to download
+
+
+def test_results_show_every_verdict_and_count_the_ones_not_as_hoped():
+    table = ("### T9. A trial\n\n| Condition | Comparator | Difference, points (95% CI) | Hypothesis | Verdict |\n|---|---|---|---|---|\n"
+             "| a | X | +3.0 (+1.0 to +5.0) | Better | **Better** |\n| b | Y | -2.0 (-4.0 to -0.5) | As good | **Worse** (not as hoped) |\n")
+    ids: dict = {}
+    out = docs.blocks(table.splitlines(), lambda u: u, [], ids)
+    assert 'class="forest"' in out and 'id="t9-a-trial-2"' in out and "Not as hoped" in out
+    assert "<table>" in out and "<details" in out                            # every figure is still there, as a table
+    (_, _, rows), = ids["\0groups"]
+    assert [(r["word"], r["hoped"]) for r in rows] == [("Better", True), ("Worse", False)]
+    total, hoped = docs.results_summary()
+    assert total >= hoped and total - hoped >= 0
+
+
+def test_a_document_list_of_contents_is_left_to_the_page():
+    lines = "Intro.\n\nContents\n\n1. [One](#1-one)\n2. [Two](#2-two)\n\n## 1. One\n".splitlines()
+    assert docs._drop_contents(lines) == ["Intro.", "", "", "## 1. One"]
+    kept = "Contents of the box: [a link](#x) and words.\n".splitlines()
+    assert docs._drop_contents(kept) == kept
