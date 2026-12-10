@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Callable, Dict, List
 
 from . import __owner__, __version__, charts, review, weeks
+from .theme import BUTTON as THEME_BUTTON, HEAD as THEME_HEAD
 from .store import OUTCOMES, Store
 from .web import SOURCE, STATE_CLASS, plural, signal_card
 
@@ -79,11 +80,11 @@ def page(store: Store, week: int, link: Callable[[str], str]) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EpiSphere: know which health units to call this week</title>
 <meta name="description" content="EpiSphere reads a district's weekly disease counts and shows the few that are above what is usual, and the health units that sent no report. Free and open source. Try it on your own data.">
-<link rel="stylesheet" href="static/style.css"></head>
+{THEME_HEAD}<link rel="stylesheet" href="static/style.css"></head>
 <body class="land"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="./"><span class="dot" aria-hidden="true"></span>EpiSphere</a>
 <nav aria-label="Main"><div class="menu"><a href="#how">How it works</a><a href="#proof">Does it work?</a><a href="#tell-us">Tell us</a></div>
-<div class="menu more"><a href="{demo}">Demonstration</a><a href="evidence/">Evidence</a><a href="{SOURCE}#readme">Download</a></div></nav></div></header>
+<div class="menu more"><a href="{demo}">Demonstration</a><a href="evidence/">Evidence</a><a href="{SOURCE}#readme">Download</a></div></nav>{THEME_BUTTON}</div></header>
 <main id="main">
 
 <section class="hero"><div class="wrap hero-grid">
@@ -199,7 +200,7 @@ def try_page(source: str, runtime: str, expected: int = 0, total: int = 0) -> st
 <meta name="description" content="EpiSphere on your own weekly counts, running inside your browser. Your reports stay on your computer.">
 <meta name="episphere-runtime" content="{esc(runtime)}"><meta name="episphere-package" content="episphere.zip"><meta name="episphere-source" content="{esc(source)}#readme">
 <meta name="episphere-bytes" content="{int(expected)}">
-<link rel="stylesheet" href="../static/style.css"></head>
+{THEME_HEAD}<link rel="stylesheet" href="../static/style.css"></head>
 <body><div id="app"><main id="main" class="wrap starting"><div class="boot">
 <p class="kicker">EpiSphere on your own reports</p>
 <h1>Opening EpiSphere in your browser</h1>

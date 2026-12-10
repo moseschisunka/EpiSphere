@@ -2,12 +2,14 @@
 import io
 import re
 from urllib.parse import urlencode
+from pathlib import Path
 
 import pytest
 
 from episphere import demo, ingest, weeks
 from episphere.store import Store
 from episphere.web import App
+from episphere.theme import BUTTON as THEME_BUTTON
 
 LAST = weeks.parse("2026W49")
 
@@ -77,7 +79,7 @@ def test_a_signal_can_be_opened_recorded_and_stays_recorded(filled):
     href = re.search(r'href="(/series\?[^"]+)"', html).group(1).replace("&amp;", "&")
     status, _, page = call(filled, "GET", href)
     assert status == 200 and "Record what you found" in page and "Before you call" in page
-    assert "Show these figures as a table" in page and page.count("<svg") == 1
+    assert "Show these figures as a table" in page and page.replace(THEME_BUTTON, "").count("<svg") == 1
     q = dict(p.split("=") for p in href.split("?")[1].split("&"))
     form = {"token": filled.token, "unit": q["unit"], "disease": q["disease"], "week": q["week"], "outcome": "checking", "note": "Called the unit. <b>Count is right.</b>"}
     status, headers, _ = call(filled, "POST", "/series/action", form)
@@ -236,3 +238,11 @@ def test_a_report_after_missed_weeks_is_marked_on_the_chart(filled):
                 assert "judged against those weeks together" in page and "weeks)</span>" in page
                 return
     pytest.fail("no catch-up report found in the demonstration")
+
+
+def test_pages_open_in_light_and_offer_a_dark_switch(tmp_path):
+    """Every page opens in the light theme; dark is applied only when the reader has chosen it."""
+    from episphere.theme import HEAD
+    assert "'light'" in HEAD and "episphere-theme" in HEAD and "prefers-color-scheme" not in HEAD
+    css = (Path(__file__).resolve().parent.parent / "episphere" / "static" / "style.css").read_text()
+    assert "prefers-color-scheme" not in css and ":root[data-theme='dark']" in css

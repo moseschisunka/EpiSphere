@@ -18,6 +18,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, urlencode
 
 from . import __owner__, __version__, charts, checks, ingest, review, weeks
+from .theme import BUTTON as THEME_BUTTON, HEAD as THEME_HEAD
 from .store import OUTCOMES, Store
 
 STATIC = Path(__file__).parent / "static"
@@ -177,10 +178,10 @@ class App:
             demo = ""
         return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} · EpiSphere</title><link rel="stylesheet" href="/static/style.css"></head>
+<title>{esc(title)} · EpiSphere</title>{THEME_HEAD}<link rel="stylesheet" href="/static/style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="/"><span class="dot" aria-hidden="true"></span>EpiSphere</a>
-<nav aria-label="Main"><div class="menu">{main_menu}</div><div class="menu more">{more_menu}</div></nav></div></header>{demo}
+<nav aria-label="Main"><div class="menu">{main_menu}</div><div class="menu more">{more_menu}</div></nav>{THEME_BUTTON}</div></header>{demo}
 <main id="main" class="wrap">{body}</main>
 <footer class="foot"><div class="wrap"><span>EpiSphere {__version__}. Weekly counts only: no patient records are stored.</span>
 <span>A signal is a reason to check, not a declared outbreak.</span>

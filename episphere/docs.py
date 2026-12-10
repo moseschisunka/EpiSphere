@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 from . import __owner__, __version__
+from .theme import BUTTON as THEME_BUTTON, HEAD as THEME_HEAD
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = "https://github.com/moseschisunka/EpiSphere"
@@ -308,11 +309,11 @@ def _frame(title: str, description: str, here: str, body: str) -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · EpiSphere</title>
 <meta name="description" content="{html.escape(description)}">
-<link rel="stylesheet" href="{up}static/style.css"></head>
+{THEME_HEAD}<link rel="stylesheet" href="{up}static/style.css"></head>
 <body class="land doc-page"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="{up}"><span class="dot" aria-hidden="true"></span>EpiSphere</a>
 <nav aria-label="Main"><div class="menu"><a href="{up}#how">How it works</a><a href="{up}evidence/"{' aria-current="page"' if here == "evidence/index.html" else ""}>Evidence</a><a href="{up}try/">Try it</a></div>
-<div class="menu more"><a href="{up}demo/">Demonstration</a><a href="{SOURCE}#readme">Download</a></div></nav></div></header>
+<div class="menu more"><a href="{up}demo/">Demonstration</a><a href="{SOURCE}#readme">Download</a></div></nav>{THEME_BUTTON}</div></header>
 <main id="main">{body}</main>
 <footer class="foot"><div class="wrap"><span>EpiSphere {__version__}. A signal is a reason to check, not a declared outbreak.</span>
 <span class="owner">EpiSphere is owned by the {__owner__}, © 2026. It is free software under the GNU Affero General Public License, version 3:
